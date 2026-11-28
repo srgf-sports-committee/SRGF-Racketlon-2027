@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-11-25T13:10:58.299Z",
-  "sourceUpdatedAt": "2026-11-25T13:10:58.299Z",
-  "syncedAt": "2026-11-28T10:35:47.560752Z",
+  "updatedAt": "2026-11-28T13:35:41.814Z",
+  "sourceUpdatedAt": "2026-11-28T13:35:41.814Z",
+  "syncedAt": "2026-11-28T18:28:28.598504Z",
   "rows": [
     {
       "Parameter": "Tournament Name",
@@ -20,7 +20,7 @@
     },
     {
       "Parameter": "Minimum Players",
-      "Value": "10",
+      "Value": "16",
       "Notes": "Used for auction max-bid calculation"
     },
     {
