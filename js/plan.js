@@ -117,15 +117,16 @@ document.addEventListener("DOMContentLoaded",async()=>{
   function playerDetail(player){
     const raw=player?.raw||{};
     const levelFields=[
-      ["Badminton","Badminton Level"],
       ["Table Tennis","Table Tennis Level"],
       ["Lawn Tennis","Lawn Tennis Level"],
-      ["Pickle Ball","Pickle Ball Level"]
+      ["Pickle Ball","Pickle Ball Level"],
+      ["Badminton","Badminton Level"]
     ];
     const levels=levelFields.map(([sport,field])=>({sport,level:first(raw,[field])||"—"}));
     return '<div class="plan-player-details"><div><span>Category</span><strong>'+esc(first(raw,["Preferred Category","Category"])||player.category||"—")+'</strong></div>'+
+      '<div><span>P1 sport</span><strong>'+esc(playerP1Sport(player)||"—")+'</strong></div>'+
       levels.map(x=>'<div><span>'+esc(x.sport)+' level</span><strong>'+esc(x.level)+'</strong></div>').join("")+
-      '<div><span>P1 sport</span><strong>'+esc(playerP1Sport(player)||"—")+'</strong></div></div>';
+      '</div>';
   }
   function renderPlayerDetails(card){
     const select=card.querySelector(".plan-roster-player-select");
