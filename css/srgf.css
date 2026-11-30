@@ -1563,3 +1563,12 @@ main>section:not(#home){
   .captain-tabs{width:100%;box-sizing:border-box}
   .captain-tabs .btn{flex:1;min-width:0;padding:10px 12px!important}
 }
+
+/* Player Profile filter proportions: compact team filter, wider searchable player selector. */
+#playerProfilePage .formgrid{
+  grid-template-columns:minmax(145px,.8fr) minmax(300px,1.8fr) minmax(220px,1.1fr);
+  gap:10px;
+}
+@media(max-width:760px){
+  #playerProfilePage .formgrid{grid-template-columns:1fr;}
+}
