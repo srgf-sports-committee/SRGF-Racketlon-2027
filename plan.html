@@ -12,8 +12,15 @@
 #planPage .plan-team h3{margin:0;padding:12px;background:linear-gradient(120deg,rgba(72,224,209,.18),rgba(92,168,255,.14));border-bottom:1px solid var(--line);font-size:15px}
 #planPage .plan-team ul{list-style:none;padding:7px 12px;margin:0;max-height:190px;overflow:auto}
 #planPage .plan-team li{padding:7px 2px;border-bottom:1px solid rgba(126,220,219,.12);font-size:13px}
-#planPage .plan-roster-player{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
-#planPage .plan-roster-player select{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:6px}
+#planPage .plan-roster-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:7px;padding:10px 12px}
+#planPage .plan-roster-controls select{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:7px}
+#planPage .plan-roster-controls button{padding:7px 10px;font-size:12px;white-space:nowrap}
+#planPage .plan-roster-table{width:100%;border-collapse:collapse;font-size:12px}
+#planPage .plan-roster-table th,#planPage .plan-roster-table td{padding:8px 10px;text-align:left;border-top:1px solid rgba(126,220,219,.12)}
+#planPage .plan-roster-table th{color:var(--muted);font-weight:700}
+#planPage .plan-roster-remove{border:0!important;background:transparent!important;color:#ff8d8d!important;padding:2px 7px!important;min-width:25px;font-size:16px!important;font-weight:800;line-height:1;border-radius:6px}
+#planPage .plan-roster-remove:hover{background:rgba(255,100,100,.12)!important}
+#planPage .plan-roster-empty{padding:9px 12px;color:var(--muted);font-size:12px}
 #planPage .plan-team li:last-child{border-bottom:0}
 #planPage .plan-match-table{width:100%;border-collapse:separate;border-spacing:0;min-width:780px}
 #planPage .plan-match-table th{background:#0c2a35;color:#d9eeef;text-align:left;padding:12px 10px}
@@ -46,7 +53,7 @@
 <div id="planContent" class="hidden">
   <div class="card">
     <h2>Team rosters</h2>
-    <p class="plan-note">Choose a Sport – Tier for each player. Their name will automatically appear in the matching fixture slot below. These selections are temporary and do not change team assignments.</p>
+    <p class="plan-note">For each team, choose a player and a Sport – Tier, then submit. Submitted assignments appear in the table below each team. Use × to remove an assignment and return that player to the dropdown.</p>
     <div id="planTeams" class="plan-teams"><div class="plan-empty">Loading team members…</div></div>
   </div>
   <div class="card">
@@ -72,6 +79,6 @@
 <script src="js/config.js?v=20260929-auth1"></script>
 <script src="js/common.js?v=20261124-no-auto-refresh"></script>
 <script src="js/auth.js?v=20261012-whatsapp3"></script>
-<script src="js/plan.js?v=20261130-plan-fixture-cache"></script>
+<script src="js/plan.js?v=20261130-team-assignment-table"></script>
 </body>
 </html>
