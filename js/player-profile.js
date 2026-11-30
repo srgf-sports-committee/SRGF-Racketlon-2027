@@ -61,12 +61,32 @@ document.addEventListener("DOMContentLoaded",async()=>{
     photo.addEventListener("error",()=>{if(!photo.dataset.fallback){photo.dataset.fallback="1";photo.src="assets/player-photos/"+encodeURIComponent(p.id)+".jpg";}else{photo.style.display="none";photo.nextElementSibling.style.display="flex";zoom.style.display="none";}});
 
   }
-  function renderPlayers(){
-    const filter=$("teamFilter").value,old=$("profilePlayerSelect").value,term=String($("playerSearch").value||"").trim().toLowerCase();
+  function playerOptions(q){
+    const filter=$("teamFilter").value,x=String(q||"").trim().toLowerCase();
     const assigned=assignmentMap();
-    const filtered=players.filter(p=>(!filter||(assigned.has(String(p.id))&&String(assigned.get(String(p.id)).teamId)===String(filter)))&&(!term||p.name.toLowerCase().includes(term)));
+    const available=players.filter(p=>!filter||(assigned.has(String(p.id))&&String(assigned.get(String(p.id)).teamId)===String(filter)));
+    const matches=x?available.filter(p=>[p.name,p.id,p.category].some(v=>String(v||"").toLowerCase().includes(x))):available;
+    const selected=String($("profilePlayerSelect").value||"");
+    $("profilePlayerDropdownOptions").innerHTML=matches.length?matches.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<button type="button" class="player-dropdown-option'+(String(p.id)===selected?" active":"")+'" data-player-id="'+esc(p.id)+'" role="option">'+esc(p.name)+' <span style="color:var(--muted)">— '+esc(p.category||"")+'</span></button>').join(""):'<div class="player-dropdown-empty">'+(x?"No matching players":"No players available")+"</div>";
+    document.querySelectorAll("#profilePlayerDropdownOptions .player-dropdown-option").forEach(b=>b.addEventListener("click",()=>{
+      $("profilePlayerSelect").value=b.dataset.playerId;
+      $("profilePlayerDropdownSearch").value="";
+      $("profilePlayerDropdown").classList.add("hidden");
+      $("profilePlayerSelectDisplay").setAttribute("aria-expanded","false");
+      const p=players.find(x=>String(x.id)===String(b.dataset.playerId));
+      $("profilePlayerSelectDisplay").textContent=p?p.name+" — "+(p.category||""):"Select Player";
+      $("profilePlayerSelect").dispatchEvent(new Event("change",{bubbles:true}));
+    }));
+  }
+  function renderPlayers(){
+    const old=$("profilePlayerSelect").value;
+    const assigned=assignmentMap(),filter=$("teamFilter").value;
+    const filtered=players.filter(p=>!filter||(assigned.has(String(p.id))&&String(assigned.get(String(p.id)).teamId)===String(filter)));
     $("profilePlayerSelect").innerHTML='<option value="">Select Player</option>'+filtered.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
     if(filtered.some(p=>String(p.id)===String(old)))$("profilePlayerSelect").value=old;
+    const selected=players.find(p=>String(p.id)===String($("profilePlayerSelect").value));
+    $("profilePlayerSelectDisplay").textContent=selected?selected.name+" — "+(selected.category||""):"Select Player";
+    playerOptions($("profilePlayerDropdownSearch").value);
     renderDetails();
   }
   function renderTeams(){
@@ -106,9 +126,27 @@ document.addEventListener("DOMContentLoaded",async()=>{
     document.body.appendChild(modal);modal.addEventListener("click",ev=>{if(ev.target===modal||ev.target.tagName==="BUTTON")modal.remove();});
     const close=ev=>{if(ev.key==="Escape"){modal.remove();document.removeEventListener("keydown",close);}};document.addEventListener("keydown",close);
   });
-  $("playerSearch").addEventListener("input",()=>{$("profilePlayerSelect").value="";renderPlayers();});
-  $("teamFilter").addEventListener("change",()=>{$("profilePlayerSelect").value="";renderPlayers();});
+  $("profilePlayerSelectDisplay").addEventListener("click",()=>{
+    const open=$("profilePlayerDropdown").classList.contains("hidden");
+    $("profilePlayerDropdown").classList.toggle("hidden",!open);
+    $("profilePlayerSelectDisplay").setAttribute("aria-expanded",String(open));
+    if(open){playerOptions($("profilePlayerDropdownSearch").value);setTimeout(()=>$("profilePlayerDropdownSearch").focus(),0);}
+  });
+  $("profilePlayerDropdownSearch").addEventListener("input",()=>playerOptions($("profilePlayerDropdownSearch").value));
+  $("teamFilter").addEventListener("change",()=>{
+    $("profilePlayerSelect").value="";
+    $("profilePlayerSelectDisplay").textContent="Select Player";
+    playerOptions($("profilePlayerDropdownSearch").value);
+    renderPlayers();
+  });
   $("profilePlayerSelect").addEventListener("change",renderDetails);
+  document.addEventListener("click",e=>{
+    const wrap=$("profilePlayerSelectDisplay").closest(".player-combobox");
+    if(wrap&&!wrap.contains(e.target)){
+      $("profilePlayerDropdown").classList.add("hidden");
+      $("profilePlayerSelectDisplay").setAttribute("aria-expanded","false");
+    }
+  });
   $("refreshBtn").addEventListener("click",load);
   await load();
 });
