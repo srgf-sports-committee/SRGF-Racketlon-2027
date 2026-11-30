@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       const racketlon=sales.filter(x=>x.isRacketlon);
       const individual=sales.filter(x=>x.isIndividual);
       const other=sales.filter(x=>!x.isRacketlon&&!x.isIndividual);
-      const renderGroup=(label,items,showSport=false)=>items.length?`<div class="team-registration-group"><div class="team-registration-heading">${esc(label)}</div>${items.map(x=>`<div class="team-player">${esc(x.playerName)}${showSport&&x.p1Sport?` (${esc(x.p1Sport)})`:""}</div>`).join("")}</div>`:"";
+      const renderGroup=(label,items,showSport=false)=>items.length?`<div class="team-registration-group"><div class="team-registration-heading" style="font-weight:700;margin:10px 0 4px;border-bottom:1px solid #ddd;padding-bottom:4px">${esc(label)}</div>${items.map(x=>`<div class="team-player">${esc(x.playerName)}${showSport&&x.p1Sport?` (${esc(x.p1Sport)})`:""}</div>`).join("")}</div>`:"";
       return `<div class="team-column"><div class="team-title">${esc(name)}</div>${sales.length?(renderGroup("Racketlon Registrations",racketlon)+renderGroup("Individual Registrations",individual,true)+renderGroup("Other Registrations",other)):`<div class="team-player team-empty">No players</div>`}</div>`;
     }).join("") || `<div class="notice">Waiting for data from Google Sheets…</div>`;
   }
