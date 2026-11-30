@@ -119,12 +119,15 @@ document.addEventListener("DOMContentLoaded",async()=>{
     }finally{$("refreshBtn").disabled=false;}
   }
   document.addEventListener("click",e=>{
-    const button=e.target.closest(".profile-photo-zoom");if(!button)return;
-    const modal=document.createElement("div");modal.className="photo-modal";
-    modal.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box";
-    modal.innerHTML='<button type="button" aria-label="Close" style="position:absolute;top:18px;right:22px;background:transparent;border:0;color:#fff;font-size:36px;cursor:pointer">×</button><img src="'+esc(button.dataset.photoSrc||"")+'" alt="'+esc(button.dataset.photoName||"Player photo")+'" style="max-width:92vw;max-height:82vh;object-fit:contain;border-radius:10px"><div style="color:#fff;margin-top:12px;font-weight:700">'+esc(button.dataset.photoName||"")+'</div>';
-    document.body.appendChild(modal);modal.addEventListener("click",ev=>{if(ev.target===modal||ev.target.tagName==="BUTTON")modal.remove();});
-    const close=ev=>{if(ev.key==="Escape"){modal.remove();document.removeEventListener("keydown",close);}};document.addEventListener("keydown",close);
+    const button=e.target.closest(".profile-photo-zoom");
+    if(!button)return;
+    const modal=document.createElement("div");
+    modal.className="photo-modal";
+    modal.innerHTML='<button type="button" class="photo-modal-close">×</button><img src="'+esc(button.dataset.photoSrc||"")+'" alt="'+esc(button.dataset.photoName||"Player photo")+'"><div class="photo-modal-caption">'+esc(button.dataset.photoName||"")+"</div>";
+    document.body.appendChild(modal);
+    modal.addEventListener("click",ev=>{
+      if(ev.target===modal||ev.target.classList.contains("photo-modal-close"))modal.remove();
+    });
   });
   $("profilePlayerSelectDisplay").addEventListener("click",()=>{
     const open=$("profilePlayerDropdown").classList.contains("hidden");
