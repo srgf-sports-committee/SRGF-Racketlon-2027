@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     return "";
   };
   await SRGFAuth.init();
+  SRGF.nav("plan");
   if(!SRGFAuth.canAuction()){
     $("planAccess").classList.remove("hidden");
     $("planAccess").innerHTML="<h2>Admin access required</h2><p>Only an Admin account can access the Plan page. Please log in with the authorized Admin account.</p>";
