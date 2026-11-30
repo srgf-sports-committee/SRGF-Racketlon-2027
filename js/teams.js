@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
         const pid=a["Player ID"]||a.playerId, p=players.find(x=>String(x["Player ID"]||x.id)===String(pid));
         const category=String(p?.["Preferred Category"]||p?.Category||p?.["Registration Type"]||p?.["Participation Type"]||"").trim();
         const priorityChart=String(p?.["Priority Chart"]||"");
-        const p1Match=priorityChart.match(/(?:^|[|,;\\n])\\s*P1\\s*[:：-]\\s*([^|,;\\n]+)/i);
+        const p1Match=priorityChart.match(/P1\s*:\s*([^|]+)/i);
         const p1Sport=String(p?.["Priority 1 Sport"]||p?.["P1 Sport"]||p1Match?.[1]||"").trim();
         const isIndividual=/individual/i.test(category);
         const isRacketlon=/racketlon/i.test(category);
