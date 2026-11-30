@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
   function renderDetails(){
     const id=$("profilePlayerSelect").value,p=players.find(x=>String(x.id)===String(id)),box=$("profilePlayerDetails");
-    if(!p){box.className="player-details-empty";box.textContent="Select a player to view player details.";$("currentTeamLabel").textContent="Select a player to view the current team.";return;}
+    if(!p){box.className="player-details-empty";box.textContent="Select a player to view player details.";$("currentTeamLabel").textContent="Select Player";return;}
     const team=teamFor(p);
     $("currentTeamLabel").textContent=team?.name||"Not assigned to a team";
     const src=photoUrl(p.image,p.id);
