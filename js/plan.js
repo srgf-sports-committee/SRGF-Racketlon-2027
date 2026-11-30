@@ -171,10 +171,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
         return '<tr><td>'+esc(p?.name||a.playerId)+'</td><td>'+esc(tier?.label||"—")+'</td><td style="text-align:right"><button type="button" class="plan-roster-remove" data-team-id="'+esc(t.id)+'" data-assignment-index="'+index+'" aria-label="Remove '+esc(p?.name||"player")+'">×</button></td></tr>';
       }).join("");
       return '<div class="plan-team" data-team-id="'+esc(t.id)+'"><h3>'+esc(t.id)+' · '+esc(t.name)+'</h3>'+
+        '<div class="plan-player-details-wrap"><div class="plan-roster-empty">Select a player to view category, four sport levels and P1 sport.</div></div>'+
         '<div class="plan-roster-controls"><select class="plan-roster-player-select" aria-label="Player for '+esc(t.name)+'">'+playerOptions+'</select>'+
         '<select class="plan-roster-tier-select" aria-label="Sport and tier for '+esc(t.name)+'">'+tierOptions+'</select>'+
         '<button type="button" class="primary plan-roster-submit">Submit</button></div>'+
-        '<div class="plan-player-details-wrap"><div class="plan-roster-empty">Select a player to view category, four sport levels and P1 sport.</div></div>'+
         (assigned.length?'<table class="plan-roster-table"><thead><tr><th>Name</th><th>Sport – Tier</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="plan-roster-empty">No players submitted yet</div>')+
         '</div>';
     }).join("");
