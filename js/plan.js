@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   let sportTierOptions=[];
   const normalizeTeamRows=rows=>(Array.isArray(rows)?rows:[]).map(r=>({id:first(r,["Team ID"]),name:first(r,["Team Name"])||first(r,["Team ID"])})).filter(t=>t.id);
   const normalizePlayers=rows=>(Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Name"])).map((r,i)=>({
-    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),category:first(r,["Category"]),raw:r,active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
+    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),category:first(r,["Preferred Category","Category"]),raw:r,active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
   }));
   function normalizeAuction(rows){return (Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Player Name"])).map(r=>({
     playerId:first(r,["Player ID"]),player:first(r,["Player Name"]),teamId:first(r,["Team ID"])
@@ -115,18 +115,16 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
   function playerDetail(player){
     const raw=player?.raw||{};
-    const entries=Object.entries(raw);
-    const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-    const find=names=>{const wanted=names.map(norm);const item=entries.find(([k,v])=>wanted.includes(norm(k))&&String(v??"").trim()!=="");return item?String(item[1]).trim():"—";};
-    const sports=["Badminton","Table Tennis","Squash","Tennis"];
-    const levels=sports.map(sport=>{
-      const token=norm(sport);
-      const item=entries.find(([k,v])=>norm(k).includes(token)&&norm(k).includes("level")&&String(v??"").trim()!=="")||entries.find(([k,v])=>norm(k)===token&&String(v??"").trim()!=="");
-      return {sport,level:item?String(item[1]).trim():"—"};
-    });
-    return '<div class="plan-player-details"><div><span>Category</span><strong>'+esc(player.category||"—")+'</strong></div>'+
+    const levelFields=[
+      ["Badminton","Badminton Level"],
+      ["Table Tennis","Table Tennis Level"],
+      ["Lawn Tennis","Lawn Tennis Level"],
+      ["Pickle Ball","Pickle Ball Level"]
+    ];
+    const levels=levelFields.map(([sport,field])=>({sport,level:first(raw,[field])||"—"}));
+    return '<div class="plan-player-details"><div><span>Category</span><strong>'+esc(first(raw,["Preferred Category","Category"])||player.category||"—")+'</strong></div>'+
       levels.map(x=>'<div><span>'+esc(x.sport)+' level</span><strong>'+esc(x.level)+'</strong></div>').join("")+
-      '<div><span>P1 sport</span><strong>'+esc(find(["P1 Sport","P1 Sports","P1"]))+'</strong></div></div>';
+      '<div><span>P1 sport</span><strong>'+esc(playerP1Sport(player)||"—")+'</strong></div></div>';
   }
   function renderPlayerDetails(card){
     const select=card.querySelector(".plan-roster-player-select");
@@ -135,9 +133,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
   function playerP1Sport(player){
     const raw=player?.raw||{};
-    const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-    const item=Object.entries(raw).find(([key,value])=>["p1sport","p1sports","p1"].includes(norm(key))&&String(value??"").trim()!=="");
-    return item?String(item[1]).trim():"";
+    const chart=first(raw,["Priority Chart","PriorityChart"]);
+    const match=chart.match(/P1\\s*:\\s*([^|]+)/i);
+    return match?match[1].trim():"";
   }
   function renderTierOptions(card){
     const playerSelect=card.querySelector(".plan-roster-player-select");
