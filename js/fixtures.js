@@ -432,6 +432,10 @@ document.addEventListener("DOMContentLoaded", async ()=>{
           const cells=visibleColumnIndexes.map(i=>{
             let out=String(x.r[i]??"");
             if(norm(headers[i])==="schedule")out=formatSchedule(out);
+            if(norm(headers[i])==="points" && norm(val(x.r,["Winning Team","Winner Team","Winner"]))==="draw"){
+              const total=Number(out);
+              if(out!==""&&Number.isFinite(total))out=(total/2)+"-"+(total/2);
+            }
             // Render any single-cell result containing P1, P2, P3, P4 in that order as compact badges.
             const parts = out.split(/\s*\|\s*/).map(function(part){return part.trim();});
             if(parts.length===4 && parts.every(function(part,index){return new RegExp("^P"+(index+1)+"\\s*:","i").test(part);})){
@@ -499,7 +503,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       const display=found?String(found.name||found.id||v).trim():String(v).trim();
       if(display&&!fixtureTeams.some(x=>norm(x)===norm(display)))fixtureTeams.push(display);
     });
-    if(currentWinner){
+    if(currentWinner && norm(currentWinner)!=="draw"){
       // Resolve a stored Team ID to its display name before checking for duplicates.
       // Otherwise the same team can appear twice when the fixture stores IDs but
       // the dropdown displays names.
@@ -511,8 +515,8 @@ document.addEventListener("DOMContentLoaded", async ()=>{
     }
 
     const games=modal.querySelector(".games");
-    const winnerOptions='<option value="">Select winning team</option>'+fixtureTeams.map(v=>'<option value="'+esc(v)+'"'+(norm(v)===norm(currentWinner)?" selected":"")+'>'+esc(v)+'</option>').join("");
-    games.innerHTML='<div class="fixture-result-winner"><label><strong>Winning Team</strong><select id="fixtureWinningTeam" class="fixture-winning-team-select">'+winnerOptions+'</select></label><div class="notice">Select the winning team from the two teams in this fixture. You can also update any one game, several games, or all '+gameCount+' games.</div></div>'+
+    const winnerOptions='<option value="">Select winning team</option>'+fixtureTeams.map(v=>'<option value="'+esc(v)+'"'+(norm(v)===norm(currentWinner)?" selected":"")+'>'+esc(v)+'</option>').join("")+'<option value="Draw"'+(norm(currentWinner)==="draw"?" selected":"")+'>Draw</option>';
+    games.innerHTML='<div class="fixture-result-winner"><label><strong>Winning Team / Result</strong><select id="fixtureWinningTeam" class="fixture-winning-team-select">'+winnerOptions+'</select></label><div class="notice">Select the winning team or Draw. A draw splits the fixture Points equally between both teams. You can also update any one game, several games, or all '+gameCount+' games.</div></div>'+
       gameLabels.map((label,index)=>{const g=index+1;const raw=gi[g-1]===undefined?"":String(r[gi[g-1]]??"").trim();const m=parseScore(raw);return '<div class="game"><h3>'+esc(label)+'</h3><div class="labels"><label>'+esc(p1)+'<input class="g1" data-g="'+g+'" type="number" min="0" step="1" inputmode="numeric" value="'+(m?m[0]:"")+'"></label><label>'+esc(p2)+'<input class="g2" data-g="'+g+'" type="number" min="0" step="1" inputmode="numeric" value="'+(m?m[1]:"")+'"></label></div></div>';}).join("");
     modal.classList.remove("hidden");
     saveBtn.onclick=async()=>{
