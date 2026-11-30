@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   const selectedSkills=new Set();
   const clean=v=>String(v??"").trim();
   const skillFor=(p,key)=>clean(p[sportFields[key]] ?? p[sportAliases[key]] ?? "");
-  const priority1For=p=>{const chart=clean(p["Priority Chart"]??p["PriorityChart"]??"");const match=chart.match(/P1\s*:\s*([^|]+)/i);return match?clean(match[1]):"";};
+  const priority1For=p=>{const chart=clean(p["Priority Chart"]??p["PriorityChart"]??"");const match=chart.match(/P1\s*:\s*([^|]+)/i);const value=match?clean(match[1]):"";return /^squash$/i.test(value)?"Pickle Ball":value;};
   function buildPlayerOptions(){
     const names=[...new Set(allRows.map(r=>r.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     playerOptions.innerHTML="";
