@@ -4,11 +4,23 @@ document.addEventListener("DOMContentLoaded", async ()=>{
     const teams=data?.teams||[], auction=data?.auction||[], players=data?.players||[];
     $("teamsBoard").innerHTML=teams.slice(0,4).map(t=>{
       const id=t["Team ID"]||t.id||"", name=t["Team Name"]||t.name||id;
-      const sales=auction.filter(a=>String(a["Team ID"]||a.teamId)===String(id));
-      return `<div class="team-column"><div class="team-title">${esc(name)}</div>${sales.length?sales.map(a=>{
+      const sales=auction.filter(a=>String(a["Team ID"]||a.teamId)===String(id)).map(a=>{
         const pid=a["Player ID"]||a.playerId, p=players.find(x=>String(x["Player ID"]||x.id)===String(pid));
-        return `<div class="team-player">${esc(a["Player Name"]||a.player||p?.Name||p?.name||pid)}</div>`;
-      }).join(""):`<div class="team-player team-empty">No players</div>`}</div>`;
+        const category=String(p?.["Preferred Category"]||p?.Category||p?.["Registration Type"]||p?.["Participation Type"]||"").trim();
+        const priorityChart=String(p?.["Priority Chart"]||"");
+        const p1Match=priorityChart.match(/(?:^|[|,;\\n])\\s*P1\\s*[:：-]\\s*([^|,;\\n]+)/i);
+        const p1Sport=String(p?.["Priority 1 Sport"]||p?.["P1 Sport"]||p1Match?.[1]||"").trim();
+        const isIndividual=/individual/i.test(category);
+        const isRacketlon=/racketlon/i.test(category);
+        const playerName=String(a["Player Name"]||a.player||p?.Name||p?.name||pid||"").trim();
+        return {a,p,category,isIndividual,isRacketlon,playerName,p1Sport};
+      });
+      sales.sort((a,b)=>(a.isIndividual?1:a.isRacketlon?0:2)-(b.isIndividual?1:b.isRacketlon?0:2));
+      const racketlon=sales.filter(x=>x.isRacketlon);
+      const individual=sales.filter(x=>x.isIndividual);
+      const other=sales.filter(x=>!x.isRacketlon&&!x.isIndividual);
+      const renderGroup=(label,items,showSport=false)=>items.length?`<div class="team-registration-group"><div class="team-registration-heading">${esc(label)}</div>${items.map(x=>`<div class="team-player">${esc(x.playerName)}${showSport&&x.p1Sport?` (${esc(x.p1Sport)})`:""}</div>`).join("")}</div>`:"";
+      return `<div class="team-column"><div class="team-title">${esc(name)}</div>${sales.length?(renderGroup("Racketlon Registrations",racketlon)+renderGroup("Individual Registrations",individual,true)+renderGroup("Other Registrations",other)):`<div class="team-player team-empty">No players</div>`}</div>`;
     }).join("") || `<div class="notice">Waiting for data from Google Sheets…</div>`;
   }
   try{
