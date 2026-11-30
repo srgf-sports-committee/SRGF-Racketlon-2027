@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRGF Racketlon 2027 — Player Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/srgf.css">
+</head>
+<body data-page="player-profile">
+<header class="topbar">
+  <div class="brand-wrap"><a href="index.html" style="text-decoration:none"><div class="brand-mark">🏆</div></a><div class="brand">SRGF <span>RACKETLON 2027</span></div></div>
+  <nav class="page-nav"></nav>
+  <div class="header-actions"><div id="status" class="status">Loading…</div><button id="refreshBtn" class="icon-refresh" title="Refresh">↻</button><div id="authBox" class="auth-box"></div></div>
+</header>
+<main>
+<div id="profileAccess" class="permission-note hidden">Player Profile is restricted to Admin users.</div>
+<section id="playerProfilePage">
+<h1>PLAYER PROFILE</h1>
+<div class="card">
+  <h2>Current player</h2>
+  <div class="formgrid">
+    <div><label class="field" for="teamFilter">Team Filter</label><select id="teamFilter" required><option value="">All Teams</option></select></div>
+    <div class="player-select-wrap"><label class="field" for="profilePlayerSelect">Player</label><select id="profilePlayerSelect" required><option value="">Select Player</option></select></div>
+    <div><label class="field">Current Team</label><div id="currentTeamLabel" class="notice" style="min-height:42px;display:flex;align-items:center">Select a player to view the current team.</div></div>
+  </div>
+  <div class="player-details-empty" id="profilePlayerDetails">Select a player to view player details.</div>
+</div>
+</section>
+</main>
+<script src="js/config.js?v=20260929-auth1"></script>
+<script src="js/common.js?v=20261130-player-profile-nav"></script>
+<script src="js/auth.js?v=20261012-whatsapp3"></script>
+<script src="js/player-profile.js?v=20261130-admin-player-profile"></script>
+</body>
+</html>
