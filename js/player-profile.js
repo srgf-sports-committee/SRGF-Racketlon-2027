@@ -62,9 +62,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
 
   }
   function renderPlayers(){
-    const filter=$("teamFilter").value,old=$("profilePlayerSelect").value;
+    const filter=$("teamFilter").value,old=$("profilePlayerSelect").value,term=String($("playerSearch").value||"").trim().toLowerCase();
     const assigned=assignmentMap();
-    const filtered=players.filter(p=>!filter||(assigned.has(String(p.id))&&String(assigned.get(String(p.id)).teamId)===String(filter)));
+    const filtered=players.filter(p=>(!filter||(assigned.has(String(p.id))&&String(assigned.get(String(p.id)).teamId)===String(filter)))&&(!term||p.name.toLowerCase().includes(term)));
     $("profilePlayerSelect").innerHTML='<option value="">Select Player</option>'+filtered.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
     if(filtered.some(p=>String(p.id)===String(old)))$("profilePlayerSelect").value=old;
     renderDetails();
@@ -106,6 +106,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     document.body.appendChild(modal);modal.addEventListener("click",ev=>{if(ev.target===modal||ev.target.tagName==="BUTTON")modal.remove();});
     const close=ev=>{if(ev.key==="Escape"){modal.remove();document.removeEventListener("keydown",close);}};document.addEventListener("keydown",close);
   });
+  $("playerSearch").addEventListener("input",()=>{$("profilePlayerSelect").value="";renderPlayers();});
   $("teamFilter").addEventListener("change",()=>{$("profilePlayerSelect").value="";renderPlayers();});
   $("profilePlayerSelect").addEventListener("change",renderDetails);
   $("refreshBtn").addEventListener("click",load);
