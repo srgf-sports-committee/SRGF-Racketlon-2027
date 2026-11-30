@@ -1,12 +1,6 @@
 document.addEventListener("DOMContentLoaded",async()=>{
   const $=SRGF.$,esc=SRGF.esc;
   await SRGFAuth.init();
-  if(!SRGFAuth.canAuction()){
-    $("profileAccess")?.classList.remove("hidden");
-    $("playerProfilePage")?.classList.add("hidden");
-    SRGF.setStatus("Admin login required",true);
-    return;
-  }
   SRGF.nav("playerProfile");
   let players=[],teams=[],auction=[],profiles=[];
   const first=(row,names)=>{
