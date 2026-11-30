@@ -236,7 +236,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
     const ensure = name => {
       const clean = resolveTeamName(name);
-      if (!clean) return null;
+      // Draw is a match outcome, never a team. Do not let it enter team totals.
+      if (!clean || norm(clean) === "draw") return null;
       const key = teamKey(clean);
       if (!stats[key]) stats[key] = { name: clean, score: 0, wins: 0, gamesWon: 0, losses: 0, pd: 0 };
       return stats[key];
@@ -245,7 +246,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Seed every roster player, including those without completed fixtures.
     teamsData.forEach(teamRow => {
       const teamName = resolveTeamName(teamRow.name || teamRow["Team Name"] || teamRow["TeamName"] || teamRow.Team || teamRow.id || teamRow["Team ID"] || teamRow["TeamID"] || teamRow.teamId);
-      if (!teamName) return;
+      if (!teamName || norm(teamName) === "draw") return;
       const roster = teamRow.players || teamRow.Players || [];
       if (Array.isArray(roster)) {
         roster.forEach(playerRow => {
@@ -274,8 +275,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       if (rawPoints !== "") {
         if (isDraw) {
-          if (a) ensure(a).score += fixturePoints / 2;
-          if (b) ensure(b).score += fixturePoints / 2;
+          const drawTeamA = a && norm(a) !== "draw" ? ensure(a) : null;
+          const drawTeamB = b && norm(b) !== "draw" ? ensure(b) : null;
+          if (drawTeamA) drawTeamA.score += fixturePoints / 2;
+          if (drawTeamB) drawTeamB.score += fixturePoints / 2;
         } else if (winnerKey) {
           const winningTeam = (a && teamKey(a) === winnerKey) ? ensure(a)
             : (b && teamKey(b) === winnerKey) ? ensure(b) : ensure(winner);
