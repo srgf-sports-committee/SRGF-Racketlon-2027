@@ -141,17 +141,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const playerSelect=card.querySelector(".plan-roster-player-select");
     const tierSelect=card.querySelector(".plan-roster-tier-select");
     const player=(playersByTeam.get(card.dataset.teamId)||[]).find(p=>p.id===playerSelect.value);
-    const category=String(player?.category||"").trim().toLowerCase();
-    let allowed=sportTierOptions;
-    if(player&&category==="individual"){
-      const p1=playerP1Sport(player).toLowerCase();
-      allowed=allowed.filter(option=>option.sport.trim().toLowerCase()===p1);
-    }else if(player&&category!=="racketlon"){
-      allowed=[];
-    }
     const alreadyAssigned=new Set(teamAssignmentsFor(card.dataset.teamId).map(a=>a.sportTierKey));
-    const pending=allowed.filter(option=>!alreadyAssigned.has(option.key));
-    tierSelect.innerHTML='<option value="">'+(player?'Select pending Sport – Tier':'Select player first')+'</option>'+
+    const pending=sportTierOptions.filter(option=>!alreadyAssigned.has(option.key));
+    tierSelect.innerHTML='<option value="">'+(player?'Select Sport – Tier':'Select player first')+'</option>'+
       pending.map(option=>'<option value="'+esc(option.key)+'">'+esc(option.label)+'</option>').join("");
     if(player&&!pending.length)tierSelect.innerHTML='<option value="">No pending tiers available</option>';
   }
