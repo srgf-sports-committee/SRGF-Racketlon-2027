@@ -48,6 +48,11 @@
     <div id="planTeams" class="plan-teams"><div class="plan-empty">Loading team members…</div></div>
   </div>
   <div class="card">
+    <h2>Projected team points</h2>
+    <p class="plan-note">These totals are calculated only from the entries currently visible on this page.</p>
+    <div id="planTotals" class="plan-totals"></div>
+  </div>
+  <div class="card">
     <h2>Match planning</h2>
     <p class="plan-note">Choose one player from each team, enter the match points manually, and select the outcome from Team A’s perspective. A draw splits the entered points equally.</p>
     <div class="table-wrap">
@@ -57,11 +62,6 @@
       </table>
     </div>
     <div class="plan-actions"><button type="button" class="secondary" id="planClearBtn">Clear</button></div>
-  </div>
-  <div class="card">
-    <h2>Projected team points</h2>
-    <p class="plan-note">These totals are calculated only from the entries currently visible on this page.</p>
-    <div id="planTotals" class="plan-totals"></div>
   </div>
   <p class="plan-note plan-warning">Temporary planning only. Entries are saved in a Plan-only browser cache so they remain available when you return. Nothing is written to Google Sheets or Apps Script, and this cache is not used by any other page.</p>
 </div>
