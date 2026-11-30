@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   function playerP1Sport(player){
     const raw=player?.raw||{};
     const chart=first(raw,["Priority Chart","PriorityChart"]);
-    const match=chart.match(/P1\\s*:\\s*([^|]+)/i);
+    const match=chart.match(/P1\s*:\s*([^|]+)/i);
     return match?match[1].trim():"";
   }
   function renderTierOptions(card){
