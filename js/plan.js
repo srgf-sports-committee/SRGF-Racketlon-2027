@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   let sportTierOptions=[];
   const normalizeTeamRows=rows=>(Array.isArray(rows)?rows:[]).map(r=>({id:first(r,["Team ID"]),name:first(r,["Team Name"])||first(r,["Team ID"])})).filter(t=>t.id);
   const normalizePlayers=rows=>(Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Name"])).map((r,i)=>({
-    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),category:first(r,["Category"]),active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
+    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),category:first(r,["Category"]),raw:r,active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
   }));
   function normalizeAuction(rows){return (Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Player Name"])).map(r=>({
     playerId:first(r,["Player ID"]),player:first(r,["Player Name"]),teamId:first(r,["Team ID"])
@@ -113,6 +113,26 @@ document.addEventListener("DOMContentLoaded",async()=>{
     if(!Array.isArray(teamAssignments[teamId]))teamAssignments[teamId]=[];
     return teamAssignments[teamId];
   }
+  function playerDetail(player){
+    const raw=player?.raw||{};
+    const entries=Object.entries(raw);
+    const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const find=names=>{const wanted=names.map(norm);const item=entries.find(([k,v])=>wanted.includes(norm(k))&&String(v??"").trim()!=="");return item?String(item[1]).trim():"—";};
+    const sports=["Badminton","Table Tennis","Squash","Tennis"];
+    const levels=sports.map(sport=>{
+      const token=norm(sport);
+      const item=entries.find(([k,v])=>norm(k).includes(token)&&norm(k).includes("level")&&String(v??"").trim()!=="")||entries.find(([k,v])=>norm(k)===token&&String(v??"").trim()!=="");
+      return {sport,level:item?String(item[1]).trim():"—"};
+    });
+    return '<div class="plan-player-details"><div><span>Category</span><strong>'+esc(player.category||"—")+'</strong></div>'+
+      levels.map(x=>'<div><span>'+esc(x.sport)+' level</span><strong>'+esc(x.level)+'</strong></div>').join("")+
+      '<div><span>P1 sport</span><strong>'+esc(find(["P1 Sport","P1 Sports","P1"]))+'</strong></div></div>';
+  }
+  function renderPlayerDetails(card){
+    const select=card.querySelector(".plan-roster-player-select");
+    const player=(playersByTeam.get(card.dataset.teamId)||[]).find(p=>p.id===select.value);
+    card.querySelector(".plan-player-details-wrap").innerHTML=player?playerDetail(player):'<div class="plan-roster-empty">Select a player to view category, four sport levels and P1 sport.</div>';
+  }
   function renderRosters(){
     $("planTeams").innerHTML=teamList.map(t=>{
       const names=playersByTeam.get(t.id)||[];
@@ -130,9 +150,11 @@ document.addEventListener("DOMContentLoaded",async()=>{
         '<div class="plan-roster-controls"><select class="plan-roster-player-select" aria-label="Player for '+esc(t.name)+'">'+playerOptions+'</select>'+
         '<select class="plan-roster-tier-select" aria-label="Sport and tier for '+esc(t.name)+'">'+tierOptions+'</select>'+
         '<button type="button" class="primary plan-roster-submit">Submit</button></div>'+
+        '<div class="plan-player-details-wrap"><div class="plan-roster-empty">Select a player to view category, four sport levels and P1 sport.</div></div>'+
         (assigned.length?'<table class="plan-roster-table"><thead><tr><th>Name</th><th>Sport – Tier</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="plan-roster-empty">No players submitted yet</div>')+
         '</div>';
     }).join("");
+    $("planTeams").querySelectorAll(".plan-roster-player-select").forEach(select=>select.addEventListener("change",()=>renderPlayerDetails(select.closest(".plan-team"))));
     $("planTeams").querySelectorAll(".plan-roster-submit").forEach(button=>button.addEventListener("click",()=>{
       const card=button.closest(".plan-team"),teamId=card.dataset.teamId;
       const playerId=card.querySelector(".plan-roster-player-select").value;
