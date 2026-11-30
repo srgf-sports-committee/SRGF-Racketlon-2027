@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const PLAN_CACHE_KEY="SRGF_PLAN_MATCHING_CACHE_V1";
   let matches=[];
   let fixtureRows=[];
+  let playerAssignments={};
+  let sportTierOptions=[];
   const normalizeTeamRows=rows=>(Array.isArray(rows)?rows:[]).map(r=>({id:first(r,["Team ID"]),name:first(r,["Team Name"])||first(r,["Team ID"])})).filter(t=>t.id);
   const normalizePlayers=rows=>(Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Name"])).map((r,i)=>({
     id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
@@ -73,46 +75,73 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const sport=rowValue(row,headers,["Sport"]);
       const tier=rowValue(row,headers,["Tier"]);
       const label=[match||(`${a} vs ${b}`),date,sport,tier].filter(Boolean).join(" · ");
-      return {id:String(index)+"|"+a+"|"+b, a,b,label,playerA:"",playerB:"",outcome:"",points:""};
+      return {id:String(index)+"|"+a+"|"+b, a,b,label,sport,tier,playerA:"",playerB:"",outcome:"",points:""};
     }).filter(Boolean);
   }
   function loadPlanCache(){
     try{
       const saved=JSON.parse(localStorage.getItem(PLAN_CACHE_KEY)||"{}");
       if(!saved||typeof saved!=="object")return;
+      playerAssignments=saved.playerAssignments&&typeof saved.playerAssignments==="object"?saved.playerAssignments:{};
       const byId=new Map((Array.isArray(saved.matches)?saved.matches:[]).map(m=>[String(m.id),m]));
       matches=matches.map(m=>{
         const old=byId.get(m.id);
         if(!old||old.a!==m.a||old.b!==m.b)return m;
-        return {...m,playerA:old.playerA||"",playerB:old.playerB||"",outcome:old.outcome||"",points:old.points??""};
+        return {...m,outcome:old.outcome||"",points:old.points??""};
       });
     }catch(_){}
   }
   function savePlanCache(){
-    try{localStorage.setItem(PLAN_CACHE_KEY,JSON.stringify({matches,savedAt:Date.now()}));}catch(_){}
+    try{localStorage.setItem(PLAN_CACHE_KEY,JSON.stringify({matches,playerAssignments,savedAt:Date.now()}));}catch(_){}
+  }
+  function assignmentKey(sport,tier){return String(sport||"").trim().toLowerCase()+"||"+String(tier||"").trim().toLowerCase();}
+  function buildSportTierOptions(){
+    const unique=new Map();
+    matches.forEach(m=>{
+      const sport=String(m.sport||"").trim(),tier=String(m.tier||"").trim();
+      if(!sport&&!tier)return;
+      const key=assignmentKey(sport,tier);
+      if(!unique.has(key))unique.set(key,{key,sport,tier,label:[sport,tier].filter(Boolean).join(" – ")});
+    });
+    sportTierOptions=[...unique.values()].sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true,sensitivity:"base"}));
   }
   function renderRosters(){
     $("planTeams").innerHTML=teamList.map(t=>{
       const names=playersByTeam.get(t.id)||[];
-      return '<div class="plan-team"><h3>'+esc(t.id)+" · "+esc(t.name)+'</h3><ul>'+(names.length?names.map(p=>"<li>"+esc(p.name)+"</li>").join(""):'<li class="plan-empty">No players assigned</li>')+"</ul></div>";
+      return '<div class="plan-team"><h3>'+esc(t.id)+" · "+esc(t.name)+'</h3><ul>'+(names.length?names.map(p=>{
+        const selected=playerAssignments[p.id]||"";
+        const options='<option value="">Select Sport – Tier</option>'+sportTierOptions.map(o=>'<option value="'+esc(o.key)+'"'+(o.key===selected?" selected":"")+'>'+esc(o.label)+'</option>').join("");
+        return '<li><div class="plan-roster-player"><strong>'+esc(p.name)+'</strong><select class="plan-player-assignment" data-player-id="'+esc(p.id)+'" aria-label="Sport and tier for '+esc(p.name)+'">'+options+'</select></div></li>';
+      }).join(""):'<li class="plan-empty">No players assigned</li>')+"</ul></div>";
     }).join("");
+    $("planTeams").querySelectorAll(".plan-player-assignment").forEach(select=>select.addEventListener("change",()=>{
+      const id=select.dataset.playerId,teamId=[...playersByTeam.entries()].find(([,list])=>list.some(p=>p.id===id))?.[0];
+      const value=select.value;
+      if(value&&teamId){
+        const occupied=(playersByTeam.get(teamId)||[]).find(p=>p.id!==id&&playerAssignments[p.id]===value);
+        if(occupied){alert(occupied.name+" is already assigned to this Sport – Tier for this team.");select.value=playerAssignments[id]||"";return;}
+      }
+      if(value)playerAssignments[id]=value;else delete playerAssignments[id];
+      syncMatchPlayers();renderMatches();savePlanCache();
+    }));
   }
-  function optionsFor(teamId,selected){
-    const list=playersByTeam.get(teamId)||[];
-    return '<option value="">Select Player</option>'+list.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===selected?" selected":"")+'>'+esc(p.name)+'</option>').join("");
+  function assignedPlayer(teamId,sport,tier){
+    const key=assignmentKey(sport,tier);
+    return (playersByTeam.get(teamId)||[]).find(p=>playerAssignments[p.id]===key)||null;
+  }
+  function syncMatchPlayers(){
+    matches=matches.map(m=>({...m,playerA:assignedPlayer(m.a,m.sport,m.tier)?.id||"",playerB:assignedPlayer(m.b,m.sport,m.tier)?.id||""}));
   }
   function renderMatches(){
     $("planMatches").innerHTML=matches.map((m,i)=>{
       const a=teamList.find(t=>t.id===m.a),b=teamList.find(t=>t.id===m.b);
       return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.label||(`${m.a} vs ${m.b}`))+'</td>'+
-        '<td><select class="plan-player-a" aria-label="Player from '+esc(a?.name||m.a)+'">'+optionsFor(m.a,m.playerA)+'</select></td>'+
-        '<td><select class="plan-player-b" aria-label="Player from '+esc(b?.name||m.b)+'">'+optionsFor(m.b,m.playerB)+'</select></td>'+
+        '<td class="plan-slot-player">'+esc((playersByTeam.get(m.a)||[]).find(p=>p.id===m.playerA)?.name||'—')+'</td>'+
+        '<td class="plan-slot-player">'+esc((playersByTeam.get(m.b)||[]).find(p=>p.id===m.playerB)?.name||'—')+'</td>'+
         '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Loss · Team A</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
         '<td><input class="plan-points" type="number" min="0" step="any" inputmode="decimal" placeholder="Points" aria-label="Points" value="'+esc(m.points)+'"></td></tr>';
     }).join("");
     $("planMatches").querySelectorAll("tr").forEach((tr,i)=>{
-      tr.querySelector(".plan-player-a").addEventListener("change",e=>{matches[i].playerA=e.target.value;savePlanCache();});
-      tr.querySelector(".plan-player-b").addEventListener("change",e=>{matches[i].playerB=e.target.value;savePlanCache();});
       tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[i].outcome=e.target.value;renderTotals();savePlanCache();});
       tr.querySelector(".plan-points").addEventListener("input",e=>{matches[i].points=e.target.value;renderTotals();savePlanCache();});
     });
@@ -129,8 +158,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
     $("planTotals").innerHTML=teamList.map(t=>'<div class="plan-total"><span>'+esc(t.name)+'</span><strong>'+Number(totals[t.id]||0).toLocaleString("en-IN",{maximumFractionDigits:2})+'</strong></div>').join("");
   }
   $("planClearBtn").addEventListener("click",()=>{
+    playerAssignments={};
     matches=matches.map(m=>({...m,playerA:"",playerB:"",outcome:"",points:""}));
-    renderMatches();renderTotals();savePlanCache();
+    renderRosters();renderMatches();renderTotals();savePlanCache();
   });
   try{
     // Read-only GET request. Deliberately bypass SRGF.live/loaders because their
@@ -159,8 +189,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const ids=teamList.map(t=>t.id);
       matches=ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({id:a+"|"+b,a,b,label:a+" vs "+b,playerA:"",playerB:"",outcome:"",points:""})));
     }
+    buildSportTierOptions();
     loadPlanCache();
-    renderMatches();renderTotals();
+    syncMatchPlayers();
+    renderRosters();renderMatches();renderTotals();
     SRGF.setStatus("LIVE · Read-only · Temporary plan");
   }catch(error){
     $("planTeams").innerHTML='<div class="plan-empty">'+esc(error.message||error)+'</div>';
