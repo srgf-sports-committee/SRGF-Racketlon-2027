@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-11-29T12:12:59.099Z",
-  "sourceUpdatedAt": "2026-11-29T12:12:59.099Z",
-  "syncedAt": "2026-11-30T03:45:10.117802Z",
+  "updatedAt": "2026-11-30T09:33:37.420Z",
+  "sourceUpdatedAt": "2026-11-30T09:33:37.420Z",
+  "syncedAt": "2026-11-30T14:36:37.445060Z",
   "rows": [
     {
       "Auction ID": "LOCAL-1794051334114",
       "Player ID": "P008",
-      "Player Name": "Saurabh Kumar (36)   ➤ C",
+      "Player Name": "Saurabh Kumar (36) ➤ C",
       "Team ID": "T1",
       "Team Name": "SRGF Smash Masters",
       "Amount": "10000000",
@@ -16,7 +16,7 @@
     {
       "Auction ID": "LOCAL-1794051360872",
       "Player ID": "P002",
-      "Player Name": "Ranvijay Singh (32)   ➤ C",
+      "Player Name": "Ranvijay Singh (32) ➤ C",
       "Team ID": "T2",
       "Team Name": "SRGF Phoenix",
       "Amount": "10000000",
@@ -26,7 +26,7 @@
     {
       "Auction ID": "LOCAL-1794051381837",
       "Player ID": "P006",
-      "Player Name": "Abhinav Tonk (40)   ➤ C",
+      "Player Name": "Abhinav Tonk (40) ➤ C",
       "Team ID": "T3",
       "Team Name": "SRGF Vikings",
       "Amount": "10000000",
@@ -36,7 +36,7 @@
     {
       "Auction ID": "LOCAL-1794051395839",
       "Player ID": "P012",
-      "Player Name": "Sudhir Kumar (51)   ➤ C",
+      "Player Name": "Sudhir Kumar (51) ➤ C",
       "Team ID": "T4",
       "Team Name": "SRGF QuadraForce",
       "Amount": "10000000",
@@ -46,7 +46,7 @@
     {
       "Auction ID": "LOCAL-1794051601048",
       "Player ID": "P007",
-      "Player Name": "Chandra Bhushan (32)   ➤ VC",
+      "Player Name": "Chandra Bhushan (32) ➤ VC",
       "Team ID": "T3",
       "Team Name": "SRGF Vikings",
       "Amount": "100000000",
@@ -56,7 +56,7 @@
     {
       "Auction ID": "LOCAL-1794051789708",
       "Player ID": "P009",
-      "Player Name": "Kumar Pratik (34)   ➤ VC",
+      "Player Name": "Kumar Pratik (34) ➤ VC",
       "Team ID": "T4",
       "Team Name": "SRGF QuadraForce",
       "Amount": "92000000",
@@ -66,7 +66,7 @@
     {
       "Auction ID": "LOCAL-1794052160522",
       "Player ID": "P015",
-      "Player Name": "Bhupesh kumar (30)   ➤ VC",
+      "Player Name": "Bhupesh kumar (30) ➤ VC",
       "Team ID": "T1",
       "Team Name": "SRGF Smash Masters",
       "Amount": "74000000",
@@ -76,11 +76,571 @@
     {
       "Auction ID": "LOCAL-1794052182932",
       "Player ID": "P017",
-      "Player Name": "Anshul bhardwaj (41)   ➤ VC",
+      "Player Name": "Anshul bhardwaj (41) ➤ VC",
       "Team ID": "T2",
       "Team Name": "SRGF Phoenix",
       "Amount": "10000000",
       "Timestamp": "2026-11-07T11:49:42.932Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795956807797",
+      "Player ID": "P043",
+      "Player Name": "Amit Patidar (31)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "50000000",
+      "Timestamp": "2026-11-29T12:53:27.797Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795956907243",
+      "Player ID": "P014",
+      "Player Name": "Suresh subramaniam (62)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "20000000",
+      "Timestamp": "2026-11-29T12:55:07.243Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957052349",
+      "Player ID": "P046",
+      "Player Name": "Pawan Upadhyay (41)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "52000000",
+      "Timestamp": "2026-11-29T12:57:32.349Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957136786",
+      "Player ID": "P032",
+      "Player Name": "Arya (36)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "20000000",
+      "Timestamp": "2026-11-29T12:58:56.786Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957451833",
+      "Player ID": "P059",
+      "Player Name": "Neeraj Arya (44)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "100000000",
+      "Timestamp": "2026-11-29T13:04:11.833Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957625199",
+      "Player ID": "P005",
+      "Player Name": "Mrigaraj Baruah (41)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "46000000",
+      "Timestamp": "2026-11-29T13:07:05.199Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957720954",
+      "Player ID": "P029",
+      "Player Name": "Nilotpal De (44)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "22000000",
+      "Timestamp": "2026-11-29T13:08:40.955Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957821916",
+      "Player ID": "P036",
+      "Player Name": "Saurav Agarwal (42)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "16000000",
+      "Timestamp": "2026-11-29T13:10:21.916Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795957991289",
+      "Player ID": "P034",
+      "Player Name": "Baivab Mohanty (36)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "18000000",
+      "Timestamp": "2026-11-29T13:13:11.289Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958240048",
+      "Player ID": "P024",
+      "Player Name": "Nitin Singh (41)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "102000000",
+      "Timestamp": "2026-11-29T13:17:20.048Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958456861",
+      "Player ID": "P011",
+      "Player Name": "Aneesh. Krishnan U (33)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "72000000",
+      "Timestamp": "2026-11-29T13:20:56.861Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958639648",
+      "Player ID": "P021",
+      "Player Name": "NAMAN GUPTA (35)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "38000000",
+      "Timestamp": "2026-11-29T13:23:59.648Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958696677",
+      "Player ID": "P028",
+      "Player Name": "Thejaswini (40)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T13:24:56.677Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958755616",
+      "Player ID": "P062",
+      "Player Name": "Atharv Dixit (12)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T13:25:55.616Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958885964",
+      "Player ID": "P049",
+      "Player Name": "Vikram S (13)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "40000000",
+      "Timestamp": "2026-11-29T13:28:05.964Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795958951386",
+      "Player ID": "P063",
+      "Player Name": "Rajesh Kuppa (38)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "30000000",
+      "Timestamp": "2026-11-29T13:29:11.386Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795959560166",
+      "Player ID": "P035",
+      "Player Name": "Vineet Nair (40)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "134000000",
+      "Timestamp": "2026-11-29T13:39:20.166Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795959635442",
+      "Player ID": "P033",
+      "Player Name": "Sagar (34)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "16000000",
+      "Timestamp": "2026-11-29T13:40:35.442Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795959726280",
+      "Player ID": "P054",
+      "Player Name": "Priyanshu Sheoran (14)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "20000000",
+      "Timestamp": "2026-11-29T13:42:06.280Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795960300993",
+      "Player ID": "P013",
+      "Player Name": "Jaya Krishna (40)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "26000000",
+      "Timestamp": "2026-11-29T13:51:40.994Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795960454632",
+      "Player ID": "P039",
+      "Player Name": "Advitya Aggarwal (13)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "34000000",
+      "Timestamp": "2026-11-29T13:54:14.632Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795960684989",
+      "Player ID": "P010",
+      "Player Name": "Alwin Dmello (35)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "90000000",
+      "Timestamp": "2026-11-29T13:58:04.989Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795960839318",
+      "Player ID": "P004",
+      "Player Name": "Sashwinakash k s (11)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:00:39.318Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961027539",
+      "Player ID": "P055",
+      "Player Name": "Santhaseelan (60)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "36000000",
+      "Timestamp": "2026-11-29T14:03:47.539Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961098979",
+      "Player ID": "P016",
+      "Player Name": "Harshavardhan JB (41)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "32000000",
+      "Timestamp": "2026-11-29T14:04:58.979Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961233198",
+      "Player ID": "P019",
+      "Player Name": "Gaurav Kumar Upadhyay (25)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "70000000",
+      "Timestamp": "2026-11-29T14:07:13.198Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961547490",
+      "Player ID": "P031",
+      "Player Name": "Lakshya Saxena (14)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "78000000",
+      "Timestamp": "2026-11-29T14:12:27.490Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961648812",
+      "Player ID": "P022",
+      "Player Name": "Ashutosh Tripathy (39)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "28000000",
+      "Timestamp": "2026-11-29T14:14:08.812Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961721799",
+      "Player ID": "P064",
+      "Player Name": "Upendra (35)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "28000000",
+      "Timestamp": "2026-11-29T14:15:21.799Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961853357",
+      "Player ID": "P057",
+      "Player Name": "Ananya Jhala (15)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:17:33.357Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961898019",
+      "Player ID": "P048",
+      "Player Name": "Shashwat Kumar (14)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:18:18.019Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795961997000",
+      "Player ID": "P018",
+      "Player Name": "Shardendu Kumar (42)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "44000000",
+      "Timestamp": "2026-11-29T14:19:57.000Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962053146",
+      "Player ID": "P051",
+      "Player Name": "Sonam Saxena (37)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "22000000",
+      "Timestamp": "2026-11-29T14:20:53.146Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962117106",
+      "Player ID": "P025",
+      "Player Name": "Abhay Indu (46)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "28000000",
+      "Timestamp": "2026-11-29T14:21:57.106Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962179437",
+      "Player ID": "P030",
+      "Player Name": "Arjun Karun R K (35)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "20000000",
+      "Timestamp": "2026-11-29T14:22:59.437Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962285314",
+      "Player ID": "P023",
+      "Player Name": "guru prasad (36)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:24:45.314Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962382333",
+      "Player ID": "P061",
+      "Player Name": "Divyam Kumawat (15)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "12000000",
+      "Timestamp": "2026-11-29T14:26:22.333Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962435505",
+      "Player ID": "P003",
+      "Player Name": "Viswam Pedada (41)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "18000000",
+      "Timestamp": "2026-11-29T14:27:15.505Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962512430",
+      "Player ID": "P027",
+      "Player Name": "Rahul bhadani (40)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:28:32.430Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962563622",
+      "Player ID": "P026",
+      "Player Name": "Kishore Mrinal (37)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:29:23.622Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962644853",
+      "Player ID": "P020",
+      "Player Name": "Subramanyam Rangam (39)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "12000000",
+      "Timestamp": "2026-11-29T14:30:44.853Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962819576",
+      "Player ID": "P041",
+      "Player Name": "Sachit Kumar (14)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:33:39.576Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962828966",
+      "Player ID": "P001",
+      "Player Name": "Shrikant Naidu (40)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:33:48.966Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795962913240",
+      "Player ID": "P045",
+      "Player Name": "Sarthak R (37)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "38000000",
+      "Timestamp": "2026-11-29T14:35:13.240Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963008677",
+      "Player ID": "P042",
+      "Player Name": "S R Brijesh Chandra (36)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "16000000",
+      "Timestamp": "2026-11-29T14:36:48.677Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963036833",
+      "Player ID": "P044",
+      "Player Name": "K N VENKATESWARA RAO (63)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:37:16.833Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963067599",
+      "Player ID": "P040",
+      "Player Name": "Surendra Mishra (42)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "16000000",
+      "Timestamp": "2026-11-29T14:37:47.599Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963127702",
+      "Player ID": "P056",
+      "Player Name": "Dominic (38)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "12000000",
+      "Timestamp": "2026-11-29T14:38:47.702Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963338563",
+      "Player ID": "P037",
+      "Player Name": "Srishti Naidu (11)",
+      "Team ID": "T3",
+      "Team Name": "SRGF Vikings",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:42:18.563Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963480774",
+      "Player ID": "P052",
+      "Player Name": "AASHRITH KEMPANNA (12)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "12000000",
+      "Timestamp": "2026-11-29T14:44:40.774Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963832665",
+      "Player ID": "P060",
+      "Player Name": "Saksham Tiwari (11)",
+      "Team ID": "T4",
+      "Team Name": "SRGF QuadraForce",
+      "Amount": "16000000",
+      "Timestamp": "2026-11-29T14:50:32.665Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963852909",
+      "Player ID": "P047",
+      "Player Name": "Devyam singh (10)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:50:52.909Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963862533",
+      "Player ID": "P058",
+      "Player Name": "Dakshveer Singh Jhala (10)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:51:02.533Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963920343",
+      "Player ID": "P038",
+      "Player Name": "Gyana Ranjan Swain (29)",
+      "Team ID": "T1",
+      "Team Name": "SRGF Smash Masters",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:52:00.343Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963928636",
+      "Player ID": "P050",
+      "Player Name": "Ajish Zacharias (42)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:52:08.636Z",
+      "Notes": ""
+    },
+    {
+      "Auction ID": "LOCAL-1795963934587",
+      "Player ID": "P053",
+      "Player Name": "Mallikarjuna SG (41)",
+      "Team ID": "T2",
+      "Team Name": "SRGF Phoenix",
+      "Amount": "10000000",
+      "Timestamp": "2026-11-29T14:52:14.587Z",
       "Notes": ""
     }
   ]
