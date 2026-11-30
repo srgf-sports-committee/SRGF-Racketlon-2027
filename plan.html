@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRGF Racketlon 2027 — Plan</title>
+<link rel="stylesheet" href="css/srgf.css">
+<style>
+#planPage .plan-note{color:var(--muted);font-size:13px;line-height:1.6}
+#planPage .plan-teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#planPage .plan-team{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);min-width:0}
+#planPage .plan-team h3{margin:0;padding:12px;background:linear-gradient(120deg,rgba(72,224,209,.18),rgba(92,168,255,.14));border-bottom:1px solid var(--line);font-size:15px}
+#planPage .plan-team ul{list-style:none;padding:7px 12px;margin:0;max-height:190px;overflow:auto}
+#planPage .plan-team li{padding:6px 2px;border-bottom:1px solid rgba(126,220,219,.12);font-size:13px}
+#planPage .plan-team li:last-child{border-bottom:0}
+#planPage .plan-match-table{width:100%;border-collapse:separate;border-spacing:0;min-width:780px}
+#planPage .plan-match-table th{background:#0c2a35;color:#d9eeef;text-align:left;padding:12px 10px}
+#planPage .plan-match-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+#planPage .plan-match-table tr:last-child td{border-bottom:0}
+#planPage .plan-match-table select,#planPage .plan-match-table input{width:100%;min-width:110px;box-sizing:border-box}
+#planPage .plan-match-name{font-weight:800;color:var(--cyan);white-space:nowrap}
+#planPage .plan-points{max-width:120px}
+#planPage .plan-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+#planPage .plan-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#planPage .plan-total{padding:14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgba(23,59,74,.84),rgba(11,37,49,.82))}
+#planPage .plan-total span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+#planPage .plan-total strong{font-size:24px;color:var(--accent)}
+#planPage .plan-empty{padding:12px;color:var(--muted);font-size:13px}
+#planPage .plan-warning{color:#ffd28a}
+@media(max-width:800px){#planPage .plan-teams,#planPage .plan-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#planPage .plan-teams,#planPage .plan-totals{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="plan">
+<header class="topbar">
+  <div class="brand-wrap"><a href="index.html" style="text-decoration:none"><div class="brand-mark">🏆</div></a><div class="brand">SRGF <span>RACKETLON 2027</span></div></div>
+  <nav class="page-nav"><a href="index.html">Home</a><a href="auction.html">Auction</a><a href="plan.html" class="active">Plan</a></nav>
+  <div class="header-actions"><div id="status" class="status">Checking Admin access…</div><div id="authBox" class="auth-box"></div></div>
+</header>
+<main id="planPage">
+<section>
+<h1>Plan</h1>
+<div id="planAccess" class="card hidden"></div>
+<div id="planContent" class="hidden">
+  <div class="card">
+    <h2>Team rosters</h2>
+    <p class="plan-note">Current team assignments are read from the existing player and auction data. This page does not change those assignments.</p>
+    <div id="planTeams" class="plan-teams"><div class="plan-empty">Loading team members…</div></div>
+  </div>
+  <div class="card">
+    <h2>Match planning</h2>
+    <p class="plan-note">Choose one player from each team, enter the match points manually, and select the outcome from Team A’s perspective. A draw splits the entered points equally.</p>
+    <div class="table-wrap">
+      <table class="plan-match-table">
+        <thead><tr><th>Match</th><th>Player 1 · Team A</th><th>Player 2 · Team B</th><th>Outcome</th><th>Points</th></tr></thead>
+        <tbody id="planMatches"></tbody>
+      </table>
+    </div>
+    <div class="plan-actions"><button type="button" class="secondary" id="planClearBtn">Clear</button></div>
+  </div>
+  <div class="card">
+    <h2>Projected team points</h2>
+    <p class="plan-note">These totals are calculated only from the entries currently visible on this page.</p>
+    <div id="planTotals" class="plan-totals"></div>
+  </div>
+  <p class="plan-note plan-warning">Temporary planning only. Nothing is saved. Refreshing or leaving this page clears all entries. No Sheets, Apps Script, cache, or other page data is modified.</p>
+</div>
+</section>
+</main>
+<script src="js/config.js?v=20260929-auth1"></script>
+<script src="js/common.js?v=20261124-no-auto-refresh"></script>
+<script src="js/auth.js?v=20261012-whatsapp3"></script>
+<script src="js/plan.js?v=20261130-plan-volatile"></script>
+</body>
+</html>
