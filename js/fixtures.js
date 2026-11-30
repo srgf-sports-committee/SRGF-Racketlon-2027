@@ -720,6 +720,47 @@ document.addEventListener("DOMContentLoaded", async ()=>{
     }
   }
 
+  async function importResultsFromSheets(){
+    if(!roleCanEdit()){
+      alert("Writer or Admin access is required to import fixture results.");
+      return;
+    }
+    const button=$("importResultsBtn");
+    if(button){button.disabled=true;button.textContent="Importing…";}
+    // Discard unsynced browser edits first. The import must show only the
+    // authoritative values currently stored in Google Sheets.
+    pendingResults={};
+    try{localStorage.removeItem(PENDING_KEY);}catch(_){}
+    const thisLoad=++loadVersion;
+    setStatus("Importing fixture results directly from Google Sheets…");
+    try{
+      const live=await SRGF.live("data");
+      const fixtureData=live.fixtures||[];
+      if(!Array.isArray(fixtureData))throw new Error("Google Sheets returned an invalid Fixtures dataset.");
+      if(fixtureData.length && Array.isArray(fixtureData[0])){
+        headers=Array.isArray(live.fixturesHeaders)?live.fixturesHeaders.map(String):[];
+        rows=fixtureData.map(row=>row.slice());
+      }else{
+        headers=Array.isArray(live.fixturesHeaders)&&live.fixturesHeaders.length
+          ? live.fixturesHeaders.map(String)
+          : Object.keys(fixtureData[0]||{});
+        rows=fixtureData.map(row=>Array.isArray(row)?row:headers.map(header=>row[header]??""));
+      }
+      if(thisLoad!==loadVersion)return;
+      render();
+      setStatus("LIVE · Imported directly from Google Sheets");
+    }catch(e){
+      if(thisLoad===loadVersion){
+        headers=[];rows=[];render();
+        setStatus("Import failed. No cached or unsynced results were loaded: "+(e.message||e),true);
+      }
+      alert("Could not import results from Google Sheets. The local pending-results cache has been cleared. "+(e.message||e));
+    }finally{
+      if(button){button.disabled=false;button.textContent="Import Results";}
+      syncClearResultsButton();
+    }
+  }
+
   async function load(){
     const thisLoad=++loadVersion;
     // Editors use the same cache-first/live-retry loader as viewers.
@@ -812,6 +853,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   setupPlayerDropdown();
   $("clearAllResultsBtn")?.addEventListener("click",clearAllFixtureResults);
   $("updateAllResultsBtn")?.addEventListener("click",pushPendingFixtureResults);
+  $("importResultsBtn")?.addEventListener("click",importResultsFromSheets);
   $("exportFixturesBtn")?.addEventListener("click",exportAllFixtures);
   syncClearResultsButton();
   window.addEventListener("srgf-auth-change",syncClearResultsButton);
