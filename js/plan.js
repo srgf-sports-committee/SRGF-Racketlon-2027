@@ -198,7 +198,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
   function renderMatches(){
     const selectedTeam=$("planMatchTeamFilter")?.value||"";
-    const visibleMatches=matches.map((match,index)=>({match,index})).filter(({match})=>!selectedTeam||match.a===selectedTeam||match.b===selectedTeam);
+    const playerFilter=$("planMatchPlayerFilter")?.value||"all";
+    const visibleMatches=matches.map((match,index)=>({match,index})).filter(({match})=>{
+      const teamMatches=!selectedTeam||match.a===selectedTeam||match.b===selectedTeam;
+      const assignedCount=(match.playerA?1:0)+(match.playerB?1:0);
+      const playerMatches=playerFilter==="either"?assignedCount>=1:playerFilter==="both"?assignedCount===2:true;
+      return teamMatches&&playerMatches;
+    });
     $("planMatches").innerHTML=visibleMatches.length?visibleMatches.map(({match:m,index:i})=>{
       const a=teamList.find(t=>t.id===m.a),b=teamList.find(t=>t.id===m.b);
       return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.label||(`${m.a} vs ${m.b}`))+'</td>'+
@@ -206,7 +212,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
         '<td class="plan-slot-player">'+esc((playersByTeam.get(m.b)||[]).find(p=>p.id===m.playerB)?.name||'—')+'</td>'+
         '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Loss · Team A</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
         '<td><input class="plan-points" type="number" min="0" step="any" inputmode="decimal" placeholder="Points" aria-label="Points" value="'+esc(m.points)+'"></td></tr>';
-    }).join(""):'<tr><td colspan="5" class="plan-empty">No matches found for this team.</td></tr>';
+    }).join(""):'<tr><td colspan="5" class="plan-empty">No matches found for the selected filters.</td></tr>';
     $("planMatches").querySelectorAll("tr[data-match-index]").forEach(tr=>{
       const index=Number(tr.dataset.matchIndex);
       tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[index].outcome=e.target.value;renderTotals();savePlanCache();});
@@ -243,6 +249,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     teamList.push(...teams);
     $("planMatchTeamFilter").innerHTML='<option value="">All Teams</option>'+teamList.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
     $("planMatchTeamFilter").addEventListener("change",renderMatches);
+    $("planMatchPlayerFilter").addEventListener("change",renderMatches);
     teamList.forEach(t=>playersByTeam.set(t.id,[]));
     const playerMap=new Map(players.map(p=>[p.id,p]));
     auction.forEach(a=>{
