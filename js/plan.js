@@ -17,8 +17,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
   $("planContent").classList.remove("hidden");
   SRGF.setStatus("Admin · Temporary planning only");
   const teamList=[],playersByTeam=new Map();
-  const pairs=[["T1","T2"],["T1","T3"],["T1","T4"],["T2","T3"],["T2","T4"],["T3","T4"]];
+  const PLAN_CACHE_KEY="SRGF_PLAN_MATCHING_CACHE_V1";
   let matches=[];
+  let fixtureRows=[];
   const normalizeTeamRows=rows=>(Array.isArray(rows)?rows:[]).map(r=>({id:first(r,["Team ID"]),name:first(r,["Team Name"])||first(r,["Team ID"])})).filter(t=>t.id);
   const normalizePlayers=rows=>(Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Name"])).map((r,i)=>({
     id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
@@ -26,6 +27,70 @@ document.addEventListener("DOMContentLoaded",async()=>{
   function normalizeAuction(rows){return (Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Player Name"])).map(r=>({
     playerId:first(r,["Player ID"]),player:first(r,["Player Name"]),teamId:first(r,["Team ID"])
   }));}
+  function rowValue(row,headers,names){
+    const wanted=names.map(n=>n.toLowerCase().replace(/[^a-z0-9]/g,""));
+    const index=headers.findIndex(h=>wanted.includes(String(h).toLowerCase().replace(/[^a-z0-9]/g,"")));
+    return index<0?"":String(row[index]??"").trim();
+  }
+  function teamIdFor(value){
+    const raw=String(value||"").trim();
+    if(!raw)return "";
+    const found=teamList.find(t=>t.id.toLowerCase()===raw.toLowerCase()||t.name.toLowerCase()===raw.toLowerCase());
+    return found?.id||"";
+  }
+  function playerTeamFor(name){
+    const key=String(name||"").trim().toLowerCase();
+    if(!key)return "";
+    for(const [teamId,list] of playersByTeam){
+      if(list.some(p=>p.name.trim().toLowerCase()===key||p.id.trim().toLowerCase()===key))return teamId;
+    }
+    return "";
+  }
+  function fixtureMatchRows(data){
+    const raw=data?.fixtures??[];
+    let headers=Array.isArray(data?.fixturesHeaders)?data.fixturesHeaders.map(String):[];
+    let rows=[];
+    if(Array.isArray(raw)&&raw.length&&Array.isArray(raw[0])) rows=raw.map(r=>r.slice());
+    else if(Array.isArray(raw)&&raw.length){
+      headers=Object.keys(raw[0]||{});
+      rows=raw.map(r=>headers.map(h=>r?.[h]??""));
+    }else if(raw&&typeof raw==="object"&&Array.isArray(raw.rows)){
+      headers=Array.isArray(raw.headers)?raw.headers.map(String):headers;
+      rows=raw.rows.map(r=>Array.isArray(r)?r.slice():headers.map(h=>r?.[h]??""));
+    }
+    return rows.map((row,index)=>{
+      const match=rowValue(row,headers,["Match","Fixture"]);
+      const parts=match.split(/\\s+(?:vs|v)\\.?\\s+/i);
+      let a=teamIdFor(parts[0]),b=teamIdFor(parts[1]);
+      const teamA=rowValue(row,headers,["Team 1","Team1","Team A","TeamA"]);
+      const teamB=rowValue(row,headers,["Team 2","Team2","Team B","TeamB"]);
+      a=a||teamIdFor(teamA);b=b||teamIdFor(teamB);
+      const playerAName=rowValue(row,headers,["Player 1","Player1","Player 1 Name","Player1Name"]);
+      const playerBName=rowValue(row,headers,["Player 2","Player2","Player 2 Name","Player2Name"]);
+      a=a||playerTeamFor(playerAName);b=b||playerTeamFor(playerBName);
+      if(!a||!b||a===b)return null;
+      const date=rowValue(row,headers,["Date","Match Date","Fixture Date"]);
+      const sport=rowValue(row,headers,["Sport"]);
+      const tier=rowValue(row,headers,["Tier"]);
+      const label=[match||(`${a} vs ${b}`),date,sport,tier].filter(Boolean).join(" · ");
+      return {id:String(index)+"|"+a+"|"+b, a,b,label,playerA:"",playerB:"",outcome:"",points:""};
+    }).filter(Boolean);
+  }
+  function loadPlanCache(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(PLAN_CACHE_KEY)||"{}");
+      if(!saved||typeof saved!=="object")return;
+      const byId=new Map((Array.isArray(saved.matches)?saved.matches:[]).map(m=>[String(m.id),m]));
+      matches=matches.map(m=>{
+        const old=byId.get(m.id);
+        if(!old||old.a!==m.a||old.b!==m.b)return m;
+        return {...m,playerA:old.playerA||"",playerB:old.playerB||"",outcome:old.outcome||"",points:old.points??""};
+      });
+    }catch(_){}
+  }
+  function savePlanCache(){
+    try{localStorage.setItem(PLAN_CACHE_KEY,JSON.stringify({matches,savedAt:Date.now()}));}catch(_){}
+  }
   function renderRosters(){
     $("planTeams").innerHTML=teamList.map(t=>{
       const names=playersByTeam.get(t.id)||[];
@@ -39,17 +104,17 @@ document.addEventListener("DOMContentLoaded",async()=>{
   function renderMatches(){
     $("planMatches").innerHTML=matches.map((m,i)=>{
       const a=teamList.find(t=>t.id===m.a),b=teamList.find(t=>t.id===m.b);
-      return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.a)+" vs "+esc(m.b)+'</td>'+
+      return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.label||(`${m.a} vs ${m.b}`))+'</td>'+
         '<td><select class="plan-player-a" aria-label="Player from '+esc(a?.name||m.a)+'">'+optionsFor(m.a,m.playerA)+'</select></td>'+
         '<td><select class="plan-player-b" aria-label="Player from '+esc(b?.name||m.b)+'">'+optionsFor(m.b,m.playerB)+'</select></td>'+
         '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Loss · Team A</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
         '<td><input class="plan-points" type="number" min="0" step="any" inputmode="decimal" placeholder="Points" aria-label="Points" value="'+esc(m.points)+'"></td></tr>';
     }).join("");
     $("planMatches").querySelectorAll("tr").forEach((tr,i)=>{
-      tr.querySelector(".plan-player-a").addEventListener("change",e=>{matches[i].playerA=e.target.value;});
-      tr.querySelector(".plan-player-b").addEventListener("change",e=>{matches[i].playerB=e.target.value;});
-      tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[i].outcome=e.target.value;renderTotals();});
-      tr.querySelector(".plan-points").addEventListener("input",e=>{matches[i].points=e.target.value;renderTotals();});
+      tr.querySelector(".plan-player-a").addEventListener("change",e=>{matches[i].playerA=e.target.value;savePlanCache();});
+      tr.querySelector(".plan-player-b").addEventListener("change",e=>{matches[i].playerB=e.target.value;savePlanCache();});
+      tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[i].outcome=e.target.value;renderTotals();savePlanCache();});
+      tr.querySelector(".plan-points").addEventListener("input",e=>{matches[i].points=e.target.value;renderTotals();savePlanCache();});
     });
   }
   function renderTotals(){
@@ -65,7 +130,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
   $("planClearBtn").addEventListener("click",()=>{
     matches=pairs.map(([a,b])=>({a,b,playerA:"",playerB:"",outcome:"",points:""}));
-    renderMatches();renderTotals();
+    renderMatches();renderTotals();savePlanCache();
   });
   try{
     // Read-only GET request. Deliberately bypass SRGF.live/loaders because their
@@ -89,8 +154,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
     });
     playersByTeam.forEach(list=>list.sort((a,b)=>a.name.localeCompare(b.name)));
     renderRosters();
-    const validPairs=pairs.filter(([a,b])=>teamList.some(t=>t.id===a)&&teamList.some(t=>t.id===b));
-    matches=validPairs.map(([a,b])=>({a,b,playerA:"",playerB:"",outcome:"",points:""}));
+    matches=fixtureMatchRows(data);
+    if(!matches.length){
+      const ids=teamList.map(t=>t.id);
+      matches=ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({id:a+"|"+b,a,b,label:a+" vs "+b,playerA:"",playerB:"",outcome:"",points:""})));
+    }
+    loadPlanCache();
     renderMatches();renderTotals();
     SRGF.setStatus("LIVE · Read-only · Temporary plan");
   }catch(error){
