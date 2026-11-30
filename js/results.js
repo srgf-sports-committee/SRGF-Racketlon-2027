@@ -265,19 +265,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const winner = resolveTeamName(value(row, ["Winning Team", "Winner Team", "Winner"]));
       const winnerKey = teamKey(winner);
-      if (winnerKey) {
+      const isDraw = norm(winner) === "draw";
+      const rawPoints = value(row, ["Points"]);
+      const fixturePoints = number(rawPoints);
+      if (winnerKey && !isDraw) {
         if (a && teamKey(a) === winnerKey) ensure(a).wins++;
         else if (b && teamKey(b) === winnerKey) ensure(b).wins++;
-
-        // Team-wise Points are the sum of the Points column in Fixtures.
-        const rawPoints = value(row, ["Points"]);
-        const fixturePoints = number(rawPoints);
-        if (rawPoints !== "") {
-          const winningTeam = ensure(winner);
-          if (winningTeam) {
-            winningTeam.score += fixturePoints;
-
-          }
+      }
+      if (rawPoints !== "") {
+        if (isDraw) {
+          if (a) ensure(a).score += fixturePoints / 2;
+          if (b) ensure(b).score += fixturePoints / 2;
+        } else if (winnerKey) {
+          const winningTeam = (a && teamKey(a) === winnerKey) ? ensure(a)
+            : (b && teamKey(b) === winnerKey) ? ensure(b) : ensure(winner);
+          if (winningTeam) winningTeam.score += fixturePoints;
         }
       }
 
@@ -319,7 +321,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!teamName || !playerName) return;
         const entry = addTeamContribution(teamName, playerName, sportName, tierName);
         if (winnerKey && entry) {
-          entry.points += number(fixturePointsText) * (teamKey(teamName) === winnerKey ? 1 : 0);
+          const isDraw = norm(winner) === "draw";
+          const isFixtureTeam = teamKey(teamName) === teamKey(a) || teamKey(teamName) === teamKey(b);
+          entry.points += isDraw
+            ? (isFixtureTeam ? number(fixturePointsText) / 2 : 0)
+            : number(fixturePointsText) * (teamKey(teamName) === winnerKey ? 1 : 0);
           entry.hasCompletedMatch = true;
         }
       };
