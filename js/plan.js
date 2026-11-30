@@ -1,0 +1,101 @@
+document.addEventListener("DOMContentLoaded",async()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const first=(row,names)=>{
+    for(const name of names)if(row?.[name]!==undefined&&row[name]!==null&&String(row[name]).trim()!=="")return String(row[name]).trim();
+    return "";
+  };
+  await SRGFAuth.init();
+  if(!SRGFAuth.canAuction()){
+    $("planAccess").classList.remove("hidden");
+    $("planAccess").innerHTML="<h2>Admin access required</h2><p>Only an Admin account can access the Plan page. Please log in with the authorized Admin account.</p>";
+    SRGF.setStatus("Admin login required",true);
+    return;
+  }
+  $("planContent").classList.remove("hidden");
+  SRGF.setStatus("Admin · Temporary planning only");
+  const teamList=[],playersByTeam=new Map();
+  const pairs=[["T1","T2"],["T1","T3"],["T1","T4"],["T2","T3"],["T2","T4"],["T3","T4"]];
+  let matches=[];
+  const normalizeTeamRows=rows=>(Array.isArray(rows)?rows:[]).map(r=>({id:first(r,["Team ID"]),name:first(r,["Team Name"])||first(r,["Team ID"])})).filter(t=>t.id);
+  const normalizePlayers=rows=>(Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Name"])).map((r,i)=>({
+    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
+  }));
+  function normalizeAuction(rows){return (Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Player Name"])).map(r=>({
+    playerId:first(r,["Player ID"]),player:first(r,["Player Name"]),teamId:first(r,["Team ID"])
+  }));}
+  function renderRosters(){
+    $("planTeams").innerHTML=teamList.map(t=>{
+      const names=playersByTeam.get(t.id)||[];
+      return '<div class="plan-team"><h3>'+esc(t.id)+" · "+esc(t.name)+'</h3><ul>'+(names.length?names.map(p=>"<li>"+esc(p.name)+"</li>").join(""):'<li class="plan-empty">No players assigned</li>')+"</ul></div>";
+    }).join("");
+  }
+  function optionsFor(teamId,selected){
+    const list=playersByTeam.get(teamId)||[];
+    return '<option value="">Select Player</option>'+list.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===selected?" selected":"")+'>'+esc(p.name)+'</option>').join("");
+  }
+  function renderMatches(){
+    $("planMatches").innerHTML=matches.map((m,i)=>{
+      const a=teamList.find(t=>t.id===m.a),b=teamList.find(t=>t.id===m.b);
+      return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.a)+" vs "+esc(m.b)+'</td>'+
+        '<td><select class="plan-player-a" aria-label="Player from '+esc(a?.name||m.a)+'">'+optionsFor(m.a,m.playerA)+'</select></td>'+
+        '<td><select class="plan-player-b" aria-label="Player from '+esc(b?.name||m.b)+'">'+optionsFor(m.b,m.playerB)+'</select></td>'+
+        '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Loss · Team A</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
+        '<td><input class="plan-points" type="number" min="0" step="any" inputmode="decimal" placeholder="Points" aria-label="Points" value="'+esc(m.points)+'"></td></tr>';
+    }).join("");
+    $("planMatches").querySelectorAll("tr").forEach((tr,i)=>{
+      tr.querySelector(".plan-player-a").addEventListener("change",e=>{matches[i].playerA=e.target.value;});
+      tr.querySelector(".plan-player-b").addEventListener("change",e=>{matches[i].playerB=e.target.value;});
+      tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[i].outcome=e.target.value;renderTotals();});
+      tr.querySelector(".plan-points").addEventListener("input",e=>{matches[i].points=e.target.value;renderTotals();});
+    });
+  }
+  function renderTotals(){
+    const totals=Object.fromEntries(teamList.map(t=>[t.id,0]));
+    matches.forEach(m=>{
+      const pts=Number(m.points);
+      if(!m.outcome||m.points===""||!Number.isFinite(pts)||pts<0)return;
+      if(m.outcome==="win")totals[m.a]+=pts;
+      else if(m.outcome==="loss")totals[m.b]+=pts;
+      else if(m.outcome==="draw"){totals[m.a]+=pts/2;totals[m.b]+=pts/2;}
+    });
+    $("planTotals").innerHTML=teamList.map(t=>'<div class="plan-total"><span>'+esc(t.name)+'</span><strong>'+Number(totals[t.id]||0).toLocaleString("en-IN",{maximumFractionDigits:2})+'</strong></div>').join("");
+  }
+  $("planClearBtn").addEventListener("click",()=>{
+    matches=pairs.map(([a,b])=>({a,b,playerA:"",playerB:"",outcome:"",points:""}));
+    renderMatches();renderTotals();
+  });
+  try{
+    // Read-only GET request. Deliberately bypass SRGF.live/loaders because their
+    // shared data loader also maintains a browser cache.
+    const url=SRGF_CONFIG.API_URL+"?action=data&t="+Date.now();
+    const response=await fetch(url,{method:"GET",cache:"no-store"});
+    if(!response.ok)throw new Error("Could not read live team/player data (HTTP "+response.status+").");
+    const data=await response.json();
+    if(!data?.ok)throw new Error(data?.error||"Live data could not be loaded.");
+    const teams=normalizeTeamRows(data.teams);
+    const players=normalizePlayers(data.players).filter(p=>p.active);
+    const auction=normalizeAuction(data.auction);
+    teamList.push(...teams);
+    teamList.forEach(t=>playersByTeam.set(t.id,[]));
+    const playerMap=new Map(players.map(p=>[p.id,p]));
+    auction.forEach(a=>{
+      const p=playerMap.get(a.playerId);
+      if(p&&playersByTeam.has(a.teamId)&&!playersByTeam.get(a.teamId).some(x=>x.id===p.id)){
+        playersByTeam.get(a.teamId).push(p);
+      }
+    });
+    playersByTeam.forEach(list=>list.sort((a,b)=>a.name.localeCompare(b.name)));
+    renderRosters();
+    const validPairs=pairs.filter(([a,b])=>teamList.some(t=>t.id===a)&&teamList.some(t=>t.id===b));
+    matches=validPairs.map(([a,b])=>({a,b,playerA:"",playerB:"",outcome:"",points:""}));
+    renderMatches();renderTotals();
+    SRGF.setStatus("LIVE · Read-only · Temporary plan");
+  }catch(error){
+    $("planTeams").innerHTML='<div class="plan-empty">'+esc(error.message||error)+'</div>';
+    $("planMatches").innerHTML='<tr><td colspan="5" class="plan-empty">Team/player data could not be loaded. Please refresh.</td></tr>';
+    $("planTotals").innerHTML="";
+    SRGF.setStatus("Could not load Plan data",true);
+  }
+});
