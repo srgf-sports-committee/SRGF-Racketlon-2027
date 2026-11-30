@@ -225,6 +225,7 @@
       ["results.html","Results","results"],
       ["important-links.html","Important Links","importantLinks"],
       ["auction.html","Auction","auction"],
+      ["plan.html","Plan","plan"],
       ["player-profile.html","Player Profile","playerProfile"],
       ["logs.html","Logs","logs"],
       ["captains.html","Captain Directory","captains"]
@@ -233,6 +234,7 @@
     if(!n)return;
     n.innerHTML=items.map(([href,label,key])=>{
       if(key==="auction"&&!window.SRGFAuth?.canAuction())return "";
+      if(key==="plan"&&!window.SRGFAuth?.canAuction())return "";
       if(key==="logs"&&!window.SRGFAuth?.canViewLogs())return "";
       if(key==="captains"&&!window.SRGFAuth?.canViewCaptains())return "";
       return `<a href="${href}" class="${active===key?"active":""}">${label}</a>`;
