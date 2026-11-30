@@ -232,7 +232,7 @@
     const n=document.querySelector(".page-nav");
     if(!n)return;
     n.innerHTML=items.map(([href,label,key])=>{
-      if((key==="auction"||key==="playerProfile")&&!window.SRGFAuth?.canAuction())return "";
+      if(key==="auction"&&!window.SRGFAuth?.canAuction())return "";
       if(key==="logs"&&!window.SRGFAuth?.canViewLogs())return "";
       if(key==="captains"&&!window.SRGFAuth?.canViewCaptains())return "";
       return `<a href="${href}" class="${active===key?"active":""}">${label}</a>`;
