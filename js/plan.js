@@ -133,6 +133,30 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const player=(playersByTeam.get(card.dataset.teamId)||[]).find(p=>p.id===select.value);
     card.querySelector(".plan-player-details-wrap").innerHTML=player?playerDetail(player):'<div class="plan-roster-empty">Select a player to view category, four sport levels and P1 sport.</div>';
   }
+  function playerP1Sport(player){
+    const raw=player?.raw||{};
+    const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const item=Object.entries(raw).find(([key,value])=>["p1sport","p1sports","p1"].includes(norm(key))&&String(value??"").trim()!=="");
+    return item?String(item[1]).trim():"";
+  }
+  function renderTierOptions(card){
+    const playerSelect=card.querySelector(".plan-roster-player-select");
+    const tierSelect=card.querySelector(".plan-roster-tier-select");
+    const player=(playersByTeam.get(card.dataset.teamId)||[]).find(p=>p.id===playerSelect.value);
+    const category=String(player?.category||"").trim().toLowerCase();
+    let allowed=sportTierOptions;
+    if(player&&category==="individual"){
+      const p1=playerP1Sport(player).toLowerCase();
+      allowed=allowed.filter(option=>option.sport.trim().toLowerCase()===p1);
+    }else if(player&&category!=="racketlon"){
+      allowed=[];
+    }
+    const alreadyAssigned=new Set(teamAssignmentsFor(card.dataset.teamId).map(a=>a.sportTierKey));
+    const pending=allowed.filter(option=>!alreadyAssigned.has(option.key));
+    tierSelect.innerHTML='<option value="">'+(player?'Select pending Sport – Tier':'Select player first')+'</option>'+
+      pending.map(option=>'<option value="'+esc(option.key)+'">'+esc(option.label)+'</option>').join("");
+    if(player&&!pending.length)tierSelect.innerHTML='<option value="">No pending tiers available</option>';
+  }
   function renderRosters(){
     $("planTeams").innerHTML=teamList.map(t=>{
       const names=playersByTeam.get(t.id)||[];
@@ -140,7 +164,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const assignedIds=new Set(assigned.map(a=>String(a.playerId)));
       const available=names.filter(p=>!assignedIds.has(p.id));
       const playerOptions='<option value="">Select player</option>'+available.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+(p.category?' - '+esc(p.category):'')+'</option>').join("");
-      const tierOptions='<option value="">Select Sport – Tier</option>'+sportTierOptions.map(o=>'<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>').join("");
+      const tierOptions='<option value="">Select player first</option>';
       const rows=assigned.map((a,index)=>{
         const p=names.find(x=>x.id===String(a.playerId));
         const tier=sportTierOptions.find(o=>o.key===a.sportTierKey);
@@ -154,7 +178,11 @@ document.addEventListener("DOMContentLoaded",async()=>{
         (assigned.length?'<table class="plan-roster-table"><thead><tr><th>Name</th><th>Sport – Tier</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="plan-roster-empty">No players submitted yet</div>')+
         '</div>';
     }).join("");
-    $("planTeams").querySelectorAll(".plan-roster-player-select").forEach(select=>select.addEventListener("change",()=>renderPlayerDetails(select.closest(".plan-team"))));
+    $("planTeams").querySelectorAll(".plan-roster-player-select").forEach(select=>select.addEventListener("change",()=>{
+      const card=select.closest(".plan-team");
+      renderPlayerDetails(card);
+      renderTierOptions(card);
+    }));
     $("planTeams").querySelectorAll(".plan-roster-submit").forEach(button=>button.addEventListener("click",()=>{
       const card=button.closest(".plan-team"),teamId=card.dataset.teamId;
       const playerId=card.querySelector(".plan-roster-player-select").value;
