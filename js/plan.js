@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     }
     return rows.map((row,index)=>{
       const match=rowValue(row,headers,["Match","Fixture"]);
-      const parts=match.split(/\\s+(?:vs|v)\\.?\\s+/i);
+      const parts=match.split(/\s+(?:vs|v)\.?\s+/i);
       let a=teamIdFor(parts[0]),b=teamIdFor(parts[1]);
       const teamA=rowValue(row,headers,["Team 1","Team1","Team A","TeamA"]);
       const teamB=rowValue(row,headers,["Team 2","Team2","Team B","TeamB"]);
@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     $("planTotals").innerHTML=teamList.map(t=>'<div class="plan-total"><span>'+esc(t.name)+'</span><strong>'+Number(totals[t.id]||0).toLocaleString("en-IN",{maximumFractionDigits:2})+'</strong></div>').join("");
   }
   $("planClearBtn").addEventListener("click",()=>{
-    matches=pairs.map(([a,b])=>({a,b,playerA:"",playerB:"",outcome:"",points:""}));
+    matches=matches.map(m=>({...m,playerA:"",playerB:"",outcome:"",points:""}));
     renderMatches();renderTotals();savePlanCache();
   });
   try{
