@@ -23,7 +23,7 @@
   <h2>Current player</h2>
   <div class="formgrid">
     <div><label class="field" for="teamFilter">Team Filter</label><select id="teamFilter" required><option value="">All Teams</option></select></div>
-    <div class="player-select-wrap"><label class="field" for="profilePlayerSelect">Player</label><select id="profilePlayerSelect" required><option value="">Select Player</option></select></div>
+    <div class="player-select-wrap"><label class="field" for="playerSearch">Search Player Name</label><input id="playerSearch" type="search" placeholder="Type player name…" autocomplete="off"><label class="field" for="profilePlayerSelect" style="margin-top:10px">Player</label><select id="profilePlayerSelect" required><option value="">Select Player</option></select></div>
     <div><label class="field">Current Team</label><div id="currentTeamLabel" class="notice" style="min-height:42px;display:flex;align-items:center">Select a player to view the current team.</div></div>
   </div>
   <div class="player-details-empty" id="profilePlayerDetails">Select a player to view player details.</div>
@@ -33,6 +33,6 @@
 <script src="js/config.js?v=20260929-auth1"></script>
 <script src="js/common.js?v=20261130-player-profile-nav"></script>
 <script src="js/auth.js?v=20261012-whatsapp3"></script>
-<script src="js/player-profile.js?v=20261130-photo-zoom"></script>
+<script src="js/player-profile.js?v=20261130-player-search"></script>
 </body>
 </html>
