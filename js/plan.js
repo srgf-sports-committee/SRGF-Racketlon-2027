@@ -225,7 +225,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
   function renderTotals(){
     const totals=Object.fromEntries(teamList.map(t=>[t.id,0]));
+    const selectedSport=$("planTotalsSportFilter")?.value||"";
     matches.forEach(m=>{
+      if(selectedSport&&String(m.sport||"").trim()!==selectedSport)return;
       const pts=Number(m.points);
       if(!m.outcome||m.points===""||!Number.isFinite(pts)||pts<0)return;
       if(m.outcome==="win")totals[m.a]+=pts;
@@ -254,10 +256,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
     $("planMatchTeamFilter").innerHTML='<option value="">All Teams</option>'+teamList.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
     $("planMatchTeamFilter").addEventListener("change",renderMatches);
     $("planMatchPlayerFilter").addEventListener("change",renderMatches);
-    const sports=[...new Set(matches.map(m=>String(m.sport||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
-    const tiers=[...new Set(matches.map(m=>String(m.tier||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
-    $("planMatchSportFilter").innerHTML='<option value="">All Sports</option>'+sports.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
-    $("planMatchTierFilter").innerHTML='<option value="">All Tiers</option>'+tiers.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
     $("planMatchSportFilter").addEventListener("change",renderMatches);
     $("planMatchTierFilter").addEventListener("change",renderMatches);
     teamList.forEach(t=>playersByTeam.set(t.id,[]));
@@ -274,6 +272,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const ids=teamList.map(t=>t.id);
       matches=ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({id:a+"|"+b,a,b,label:a+" vs "+b,playerA:"",playerB:"",outcome:"",points:""})));
     }
+    const sports=[...new Set(matches.map(m=>String(m.sport||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
+    const tiers=[...new Set(matches.map(m=>String(m.tier||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
+    const sportOptions='<option value="">All Sports</option>'+sports.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
+    $("planMatchSportFilter").innerHTML=sportOptions;
+    $("planMatchTierFilter").innerHTML='<option value="">All Tiers</option>'+tiers.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
+    $("planTotalsSportFilter").innerHTML=sportOptions;
+    $("planTotalsSportFilter").addEventListener("change",renderTotals);
     buildSportTierOptions();
     loadPlanCache();
     teamList.forEach(t=>teamAssignmentsFor(t.id));
