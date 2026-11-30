@@ -22,6 +22,9 @@
 #planPage .plan-roster-remove:hover{background:rgba(255,100,100,.12)!important}
 #planPage .plan-roster-empty{padding:9px 12px;color:var(--muted);font-size:12px}
 #planPage .plan-team li:last-child{border-bottom:0}
+#planPage .plan-match-filter{display:flex;align-items:center;gap:10px;margin:12px 0}
+#planPage .plan-match-filter label{font-size:13px;font-weight:700;color:var(--muted)}
+#planPage .plan-match-filter select{min-width:190px;max-width:100%;padding:8px 10px}
 #planPage .plan-match-table{width:100%;border-collapse:separate;border-spacing:0;min-width:780px}
 #planPage .plan-match-table th{background:#0c2a35;color:#d9eeef;text-align:left;padding:12px 10px}
 #planPage .plan-match-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -64,6 +67,7 @@
   <div class="card">
     <h2>Match planning</h2>
     <p class="plan-note">Players are assigned to match slots from their Sport – Tier selection in Team Rosters. Enter match points and select the outcome from Team A’s perspective. A draw splits the entered points equally.</p>
+    <div class="plan-match-filter"><label for="planMatchTeamFilter">Team</label><select id="planMatchTeamFilter"><option value="">All Teams</option></select></div>
     <div class="table-wrap">
       <table class="plan-match-table">
         <thead><tr><th>Match</th><th>Player · Team A</th><th>Player · Team B</th><th>Outcome</th><th>Points</th></tr></thead>
@@ -79,6 +83,6 @@
 <script src="js/config.js?v=20260929-auth1"></script>
 <script src="js/common.js?v=20261124-no-auto-refresh"></script>
 <script src="js/auth.js?v=20261012-whatsapp3"></script>
-<script src="js/plan.js?v=20261130-team-assignment-table"></script>
+<script src="js/plan.js?v=20261130-team-filter-category"></script>
 </body>
 </html>
