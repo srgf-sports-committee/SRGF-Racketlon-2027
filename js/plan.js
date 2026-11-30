@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   let sportTierOptions=[];
   const normalizeTeamRows=rows=>(Array.isArray(rows)?rows:[]).map(r=>({id:first(r,["Team ID"]),name:first(r,["Team Name"])||first(r,["Team ID"])})).filter(t=>t.id);
   const normalizePlayers=rows=>(Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Name"])).map((r,i)=>({
-    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
+    id:first(r,["Player ID"])||("P"+(i+1)),name:first(r,["Name"]),category:first(r,["Category"]),active:String(first(r,["Active"])||"TRUE").toUpperCase()!=="FALSE"
   }));
   function normalizeAuction(rows){return (Array.isArray(rows)?rows:[]).filter(r=>first(r,["Player ID","Player Name"])).map(r=>({
     playerId:first(r,["Player ID"]),player:first(r,["Player Name"]),teamId:first(r,["Team ID"])
@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const assigned=teamAssignmentsFor(t.id);
       const assignedIds=new Set(assigned.map(a=>String(a.playerId)));
       const available=names.filter(p=>!assignedIds.has(p.id));
-      const playerOptions='<option value="">Select player</option>'+available.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
+      const playerOptions='<option value="">Select player</option>'+available.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+(p.category?' - '+esc(p.category):'')+'</option>').join("");
       const tierOptions='<option value="">Select Sport – Tier</option>'+sportTierOptions.map(o=>'<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>').join("");
       const rows=assigned.map((a,index)=>{
         const p=names.find(x=>x.id===String(a.playerId));
@@ -157,17 +157,20 @@ document.addEventListener("DOMContentLoaded",async()=>{
     matches=matches.map(m=>({...m,playerA:assignedPlayer(m.a,m.sport,m.tier)?.id||"",playerB:assignedPlayer(m.b,m.sport,m.tier)?.id||""}));
   }
   function renderMatches(){
-    $("planMatches").innerHTML=matches.map((m,i)=>{
+    const selectedTeam=$("planMatchTeamFilter")?.value||"";
+    const visibleMatches=matches.map((match,index)=>({match,index})).filter(({match})=>!selectedTeam||match.a===selectedTeam||match.b===selectedTeam);
+    $("planMatches").innerHTML=visibleMatches.length?visibleMatches.map(({match:m,index:i})=>{
       const a=teamList.find(t=>t.id===m.a),b=teamList.find(t=>t.id===m.b);
       return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.label||(`${m.a} vs ${m.b}`))+'</td>'+
         '<td class="plan-slot-player">'+esc((playersByTeam.get(m.a)||[]).find(p=>p.id===m.playerA)?.name||'—')+'</td>'+
         '<td class="plan-slot-player">'+esc((playersByTeam.get(m.b)||[]).find(p=>p.id===m.playerB)?.name||'—')+'</td>'+
         '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Loss · Team A</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
         '<td><input class="plan-points" type="number" min="0" step="any" inputmode="decimal" placeholder="Points" aria-label="Points" value="'+esc(m.points)+'"></td></tr>';
-    }).join("");
-    $("planMatches").querySelectorAll("tr").forEach((tr,i)=>{
-      tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[i].outcome=e.target.value;renderTotals();savePlanCache();});
-      tr.querySelector(".plan-points").addEventListener("input",e=>{matches[i].points=e.target.value;renderTotals();savePlanCache();});
+    }).join(""):'<tr><td colspan="5" class="plan-empty">No matches found for this team.</td></tr>';
+    $("planMatches").querySelectorAll("tr[data-match-index]").forEach(tr=>{
+      const index=Number(tr.dataset.matchIndex);
+      tr.querySelector(".plan-outcome").addEventListener("change",e=>{matches[index].outcome=e.target.value;renderTotals();savePlanCache();});
+      tr.querySelector(".plan-points").addEventListener("input",e=>{matches[index].points=e.target.value;renderTotals();savePlanCache();});
     });
   }
   function renderTotals(){
@@ -198,6 +201,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const players=normalizePlayers(data.players).filter(p=>p.active);
     const auction=normalizeAuction(data.auction);
     teamList.push(...teams);
+    $("planMatchTeamFilter").innerHTML='<option value="">All Teams</option>'+teamList.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
+    $("planMatchTeamFilter").addEventListener("change",renderMatches);
     teamList.forEach(t=>playersByTeam.set(t.id,[]));
     const playerMap=new Map(players.map(p=>[p.id,p]));
     auction.forEach(a=>{
