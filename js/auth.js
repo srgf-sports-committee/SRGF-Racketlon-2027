@@ -51,7 +51,8 @@
   function canAuction(){return role()==="ADMIN";}
   function canEditFixtures(){return role()==="ADMIN"||role()==="WRITER";}
   function canViewLogs(){return role()==="ADMIN";}
-  function canViewCaptains(){return role()==="ADMIN"||role()==="CAPTAIN";}
+  function canViewCaptains(){return role()==="ADMIN"||role()==="CAPTAIN"||role()==="SPECIAL";}
+  function canAccessPlan(){return role()==="ADMIN"||role()==="CAPTAIN"||role()==="SPECIAL";}
 
   function loadGoogleIdentityServices(){
     return new Promise((resolve,reject)=>{
@@ -236,5 +237,5 @@
 
   // Keep the login alive for 6 hours from the user's last interaction.
   // A click, typing/edit, selection change, or touch resets the 6-hour window.
-  window.SRGFAuth={init,role,canAuction,canEditFixtures,canViewLogs,canViewCaptains,token:()=>session.token,email:()=>session.email,clear,login:startLogin};
+  window.SRGFAuth={init,role,canAuction,canEditFixtures,canViewLogs,canViewCaptains,canAccessPlan,token:()=>session.token,email:()=>session.email,clear,login:startLogin};
 })();
