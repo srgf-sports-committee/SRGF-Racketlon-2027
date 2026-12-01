@@ -258,8 +258,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
   function renderTotals(){
     const totals=Object.fromEntries(teamList.map(t=>[t.id,0]));
     const selectedSport=$("planTotalsSportFilter")?.value||"";
+    const selectedTier=$("planTotalsTierFilter")?.value||"";
     matches.forEach(m=>{
       if(selectedSport&&String(m.sport||"").trim()!==selectedSport)return;
+      if(selectedTier&&String(m.tier||"").trim()!==selectedTier)return;
       const pts=Number(m.points);
       if(!m.outcome||m.points===""||!Number.isFinite(pts)||pts<0)return;
       if(m.outcome==="win")totals[m.a]+=pts;
@@ -311,7 +313,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
     $("planMatchSportFilter").innerHTML=sportOptions;
     $("planMatchTierFilter").innerHTML='<option value="">All Tiers</option>'+tiers.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
     $("planTotalsSportFilter").innerHTML=sportOptions;
+    $("planTotalsTierFilter").innerHTML='<option value="">All Tiers</option>'+tiers.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join("");
     $("planTotalsSportFilter").addEventListener("change",renderTotals);
+    $("planTotalsTierFilter").addEventListener("change",renderTotals);
     buildSportTierOptions();
     loadPlanCache();
     teamList.forEach(t=>teamAssignmentsFor(t.id));
