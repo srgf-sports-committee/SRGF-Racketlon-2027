@@ -23,6 +23,13 @@
 #planPage .plan-roster-remove{border:0!important;background:transparent!important;color:#ff8d8d!important;padding:2px 7px!important;min-width:25px;font-size:16px!important;font-weight:800;line-height:1;border-radius:6px}
 #planPage .plan-roster-remove:hover{background:rgba(255,100,100,.12)!important}
 #planPage .plan-roster-empty{padding:9px 12px;color:var(--muted);font-size:12px}
+#planPage .plan-assignment-matrix{width:100%;border-collapse:separate;border-spacing:0;min-width:620px}
+#planPage .plan-assignment-matrix th{background:#0c2a35;color:#d9eeef;text-align:left;padding:11px 12px;white-space:nowrap}
+#planPage .plan-assignment-matrix td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+#planPage .plan-assignment-matrix tbody th{background:rgba(12,42,53,.55);border-bottom:1px solid var(--line)}
+#planPage .plan-assignment-player{font-weight:700}
+#planPage .plan-assignment-remove{margin-left:8px;border:0!important;background:transparent!important;color:#ff8d8d!important;padding:2px 6px!important;min-width:22px;font-size:15px!important;font-weight:800;line-height:1;border-radius:6px}
+#planPage .plan-assignment-remove:hover{background:rgba(255,100,100,.12)!important}
 #planPage .plan-player-details-wrap{position:sticky;top:78px;z-index:4;background:var(--panel2);padding-top:8px;border-bottom:1px solid var(--line)}
 #planPage .plan-player-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 12px 10px}
 #planPage .plan-player-details>div{min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:rgba(7,25,34,.28)}
@@ -65,6 +72,8 @@
     <h2>Team rosters</h2>
     <p class="plan-note">For each team, choose a player and a Sport – Tier, then submit. Submitted assignments appear in the table below each team. Use × to remove an assignment and return that player to the dropdown.</p>
     <div id="planTeams" class="plan-teams"><div class="plan-empty">Loading team members…</div></div>
+    <h3 style="margin:18px 0 8px">Team assignments by Sport – Tier</h3>
+    <div id="planAssignmentsTable"><div class="plan-empty">Loading assignments…</div></div>
   </div>
   <div class="card">
     <h2>Projected team points</h2>
@@ -91,6 +100,6 @@
 <script src="js/config.js?v=20260929-auth1"></script>
 <script src="js/common.js?v=20261124-no-auto-refresh"></script>
 <script src="js/auth.js?v=20261012-whatsapp3"></script>
-<script src="js/plan.js?v=20261130-team-player-copy-box"></script>
+<script src="js/plan.js?v=20261201-sport-tier-team-matrix"></script>
 </body>
 </html>
