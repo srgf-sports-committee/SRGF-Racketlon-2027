@@ -1,6 +1,6 @@
 (function(){
   "use strict";
-  const protectedPages = new Set(["players.html","teams.html","fixtures.html","results.html"]);
+  const protectedPages = new Set(["players.html","teams.html","fixtures.html","results.html","player-profile.html"]);
   const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   if (!protectedPages.has(page)) return;
 
