@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     if(formResponsesLoading)return;
     if(!canView()){
       formResponsesMessage.classList.remove("hidden");
-      formResponsesMessage.textContent="Captain/Admin login required.";
+      formResponsesMessage.textContent="Captain/Special/Admin login required.";
       formResponsesCard.classList.add("hidden");
       return;
     }
@@ -205,8 +205,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
     formResponsesMessage.classList.remove("hidden");
     formResponsesMessage.textContent="Captain/Admin login required.";
     message.classList.remove("hidden");
-    message.innerHTML='Please sign in with an account assigned the <strong>CAPTAIN</strong> or <strong>ADMIN</strong> role.';
-    setStatus("Captain/Admin login required",true);
+    message.innerHTML='Please sign in with an account assigned the <strong>CAPTAIN</strong>, <strong>SPECIAL</strong> or <strong>ADMIN</strong> role.';
+    setStatus("Captain/Special/Admin login required",true);
   }
   function renderFilteredRows(){
     const team=teamFilter.value;
