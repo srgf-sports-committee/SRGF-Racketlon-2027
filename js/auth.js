@@ -52,7 +52,7 @@
   function canEditFixtures(){return role()==="ADMIN"||role()==="WRITER";}
   function canViewLogs(){return role()==="ADMIN";}
   function canViewCaptains(){return role()==="ADMIN"||role()==="CAPTAIN"||role()==="SPECIAL";}
-  function canAccessPlan(){return role()==="ADMIN"||role()==="CAPTAIN"||role()==="SPECIAL";}
+  function canAccessPlan(){return role()==="ADMIN"||role()==="SPECIAL";}
 
   function loadGoogleIdentityServices(){
     return new Promise((resolve,reject)=>{
