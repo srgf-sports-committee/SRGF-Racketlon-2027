@@ -183,7 +183,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const selectedPlayer=(playersByTeam.get(teamId)||[]).find(p=>p.id===playerId);
       teamSelectedPlayerNames[teamId]=selectedPlayer?.name||"";
       assigned.push({playerId,sportTierKey:tierKey});
-      syncMatchPlayers();renderRosters();renderMatches();savePlanCache();
+      syncMatchPlayers();renderRosters();renderAssignmentsTable();renderMatches();savePlanCache();
     }));
     $("planAssignmentsTable").querySelectorAll(".plan-assignment-remove").forEach(button=>button.addEventListener("click",()=>{
       const assigned=teamAssignmentsFor(button.dataset.teamId),index=Number(button.dataset.assignmentIndex);
