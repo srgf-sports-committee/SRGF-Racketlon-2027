@@ -157,18 +157,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const available=names.filter(p=>!assignedIds.has(p.id));
       const playerOptions='<option value="">Select player</option>'+available.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+(p.category?' - '+esc(p.category):'')+'</option>').join("");
       const tierOptions='<option value="">Select player first</option>';
-      const rows=assigned.map((a,index)=>{
-        const p=names.find(x=>x.id===String(a.playerId));
-        const tier=sportTierOptions.find(o=>o.key===a.sportTierKey);
-        return '<tr><td>'+esc(p?.name||a.playerId)+'</td><td>'+esc(tier?.label||"—")+'</td><td style="text-align:right"><button type="button" class="plan-roster-remove" data-team-id="'+esc(t.id)+'" data-assignment-index="'+index+'" aria-label="Remove '+esc(p?.name||"player")+'">×</button></td></tr>';
-      }).join("");
       return '<div class="plan-team" data-team-id="'+esc(t.id)+'"><h3>'+esc(t.id)+' · '+esc(t.name)+'</h3>'+
         '<div class="plan-player-details-wrap"><div class="plan-roster-empty">Select a player to view category, four sport levels and P1 sport.</div></div>'+
         '<input type="text" class="plan-player-name-copy" aria-label="Selected player name for '+esc(t.name)+'" placeholder="Selected player name (copy)" readonly value="'+esc(teamSelectedPlayerNames[t.id]||'')+'">'+
         '<div class="plan-roster-controls"><select class="plan-roster-player-select" aria-label="Player for '+esc(t.name)+'">'+playerOptions+'</select>'+
         '<select class="plan-roster-tier-select" aria-label="Sport and tier for '+esc(t.name)+'">'+tierOptions+'</select>'+
         '<button type="button" class="primary plan-roster-submit">Submit</button></div>'+
-        (assigned.length?'<table class="plan-roster-table"><thead><tr><th>Name</th><th>Sport – Tier</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="plan-roster-empty">No players submitted yet</div>')+
         '</div>';
     }).join("");
     $("planTeams").querySelectorAll(".plan-roster-player-select").forEach(select=>select.addEventListener("change",()=>{
@@ -191,10 +185,36 @@ document.addEventListener("DOMContentLoaded",async()=>{
       assigned.push({playerId,sportTierKey:tierKey});
       syncMatchPlayers();renderRosters();renderMatches();savePlanCache();
     }));
-    $("planTeams").querySelectorAll(".plan-roster-remove").forEach(button=>button.addEventListener("click",()=>{
+    $("planAssignmentsTable").querySelectorAll(".plan-assignment-remove").forEach(button=>button.addEventListener("click",()=>{
       const assigned=teamAssignmentsFor(button.dataset.teamId),index=Number(button.dataset.assignmentIndex);
       if(index>=0&&index<assigned.length)assigned.splice(index,1);
-      syncMatchPlayers();renderRosters();renderMatches();savePlanCache();
+      syncMatchPlayers();renderRosters();renderAssignmentsTable();renderMatches();savePlanCache();
+    }));
+  }
+  function renderAssignmentsTable(){
+    const assignedCount=teamList.reduce((count,t)=>count+teamAssignmentsFor(t.id).length,0);
+    if(!assignedCount){
+      $("planAssignmentsTable").innerHTML='<div class="plan-roster-empty">No players submitted yet.</div>';
+      return;
+    }
+    const header='<thead><tr><th>Sport – Tier</th>'+teamList.map(t=>'<th>'+esc(t.name)+'</th>').join("")+'</tr></thead>';
+    const body=sportTierOptions.map(option=>{
+      const cells=teamList.map(t=>{
+        const assignments=teamAssignmentsFor(t.id);
+        const index=assignments.findIndex(a=>a.sportTierKey===option.key);
+        if(index<0)return '<td>—</td>';
+        const assignment=assignments[index];
+        const player=(playersByTeam.get(t.id)||[]).find(p=>p.id===String(assignment.playerId));
+        return '<td class="plan-assignment-player">'+esc(player?.name||assignment.playerId)+
+          '<button type="button" class="plan-assignment-remove" data-team-id="'+esc(t.id)+'" data-assignment-index="'+index+'" aria-label="Remove '+esc(player?.name||"player")+' from '+esc(option.label)+'">×</button></td>';
+      }).join("");
+      return '<tr><th scope="row">'+esc(option.label)+'</th>'+cells+'</tr>';
+    }).join("");
+    $("planAssignmentsTable").innerHTML='<div class="table-wrap"><table class="plan-assignment-matrix">'+header+'<tbody>'+body+'</tbody></table></div>';
+    $("planAssignmentsTable").querySelectorAll(".plan-assignment-remove").forEach(button=>button.addEventListener("click",()=>{
+      const assigned=teamAssignmentsFor(button.dataset.teamId),index=Number(button.dataset.assignmentIndex);
+      if(index>=0&&index<assigned.length)assigned.splice(index,1);
+      syncMatchPlayers();renderRosters();renderAssignmentsTable();renderMatches();savePlanCache();
     }));
   }
   function assignedPlayer(teamId,sport,tier){
@@ -248,7 +268,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     teamAssignments=Object.fromEntries(teamList.map(t=>[t.id,[]]));
     teamList.forEach(t=>{teamSelectedPlayerNames[t.id]="";});
     matches=matches.map(m=>({...m,playerA:"",playerB:"",outcome:"",points:""}));
-    renderRosters();renderMatches();renderTotals();savePlanCache();
+    renderRosters();renderAssignmentsTable();renderMatches();renderTotals();savePlanCache();
   });
   try{
     // Read-only GET request. Deliberately bypass SRGF.live/loaders because their
@@ -292,7 +312,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     loadPlanCache();
     teamList.forEach(t=>teamAssignmentsFor(t.id));
     syncMatchPlayers();
-    renderRosters();renderMatches();renderTotals();
+    renderRosters();renderAssignmentsTable();renderMatches();renderTotals();
     SRGF.setStatus("LIVE · Read-only · Temporary plan");
   }catch(error){
     $("planTeams").innerHTML='<div class="plan-empty">'+esc(error.message||error)+'</div>';
