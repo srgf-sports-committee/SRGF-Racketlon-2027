@@ -246,7 +246,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       return '<tr data-match-index="'+i+'"><td class="plan-match-name">'+esc(m.label||(`${m.a} vs ${m.b}`))+'</td>'+
         '<td class="plan-slot-player">'+esc((playersByTeam.get(m.a)||[]).find(p=>p.id===m.playerA)?.name||'—')+'</td>'+
         '<td class="plan-slot-player">'+esc((playersByTeam.get(m.b)||[]).find(p=>p.id===m.playerB)?.name||'—')+'</td>'+
-        '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Loss · Team A</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
+        '<td><select class="plan-outcome" aria-label="Outcome"><option value="">Select outcome</option><option value="win"'+(m.outcome==="win"?" selected":"")+'>Win · Team A</option><option value="loss"'+(m.outcome==="loss"?" selected":"")+'>Win · Team B</option><option value="draw"'+(m.outcome==="draw"?" selected":"")+'>Draw</option></select></td>'+
         '<td><input class="plan-points" type="number" min="0" step="any" inputmode="decimal" placeholder="Points" aria-label="Points" value="'+esc(m.points)+'"></td></tr>';
     }).join(""):'<tr><td colspan="5" class="plan-empty">No matches found for the selected filters.</td></tr>';
     $("planMatches").querySelectorAll("tr[data-match-index]").forEach(tr=>{
