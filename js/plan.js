@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       const key=assignmentKey(sport,tier);
       if(!unique.has(key))unique.set(key,{key,sport,tier,label:[sport,tier].filter(Boolean).join(" – ")});
     });
-    sportTierOptions=[...unique.values()].sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true,sensitivity:"base"}));
+    sportTierOptions=[...unique.values()].sort((a,b)=>{const ar=/^racketlon$/i.test(a.sport.trim())?0:1,br=/^racketlon$/i.test(b.sport.trim())?0:1;return ar-br||a.sport.localeCompare(b.sport,undefined,{numeric:true,sensitivity:"base"})||a.tier.localeCompare(b.tier,undefined,{numeric:true,sensitivity:"base"});});
   }
   function teamAssignmentsFor(teamId){
     if(!Array.isArray(teamAssignments[teamId]))teamAssignments[teamId]=[];
@@ -198,7 +198,11 @@ document.addEventListener("DOMContentLoaded",async()=>{
       return;
     }
     const header='<thead><tr><th>Sport – Tier</th>'+teamList.map(t=>'<th>'+esc(t.name)+'</th>').join("")+'</tr></thead>';
+    let previousSport=null;
     const body=sportTierOptions.map(option=>{
+      const sportName=String(option.sport||"").trim();
+      const startsSportGroup=previousSport!==null&&sportName!==previousSport;
+      previousSport=sportName;
       const cells=teamList.map(t=>{
         const assignments=teamAssignmentsFor(t.id);
         const index=assignments.findIndex(a=>a.sportTierKey===option.key);
@@ -208,7 +212,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
         return '<td class="plan-assignment-player">'+esc(player?.name||assignment.playerId)+
           '<button type="button" class="plan-assignment-remove" data-team-id="'+esc(t.id)+'" data-assignment-index="'+index+'" aria-label="Remove '+esc(player?.name||"player")+' from '+esc(option.label)+'">×</button></td>';
       }).join("");
-      return '<tr><th scope="row">'+esc(option.label)+'</th>'+cells+'</tr>';
+      return '<tr'+(startsSportGroup?' class="plan-sport-group-start"':'')+'><th scope="row">'+esc(option.label)+'</th>'+cells+'</tr>';
     }).join("");
     $("planAssignmentsTable").innerHTML='<div class="table-wrap"><table class="plan-assignment-matrix">'+header+'<tbody>'+body+'</tbody></table></div>';
     $("planAssignmentsTable").querySelectorAll(".plan-assignment-remove").forEach(button=>button.addEventListener("click",()=>{
