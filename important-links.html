@@ -56,13 +56,19 @@
 </section>
 </main>
 <script src="js/config.js?v=20260929-auth1"></script>
-<script src="js/common.js?v=20261124-no-auto-refresh"></script>
-<script src="js/auth.js?v=20261012-whatsapp3"></script>
+<script src="js/common.js?v=20261207-admin-important-links"></script>
+<script src="js/auth.js?v=20261207-admin-important-links"></script>
 <script>
-document.addEventListener("DOMContentLoaded",()=>{
-  SRGFAuth.init();
+document.addEventListener("DOMContentLoaded",async()=>{
+  await SRGFAuth.init();
   SRGF.nav("importantLinks");
   document.getElementById("refreshBtn")?.addEventListener("click",()=>location.reload());
+  if(!SRGFAuth.canAuction()){
+    document.querySelector("main").innerHTML='<section class="page-card"><div class="card"><h1>Admin access required</h1><p>This page is available only to Admin accounts.</p></div></section>';
+    SRGF.setStatus("Admin access required",true);
+    return;
+  }
+  SRGF.setStatus("Admin access");
 });
 </script>
 </body>
