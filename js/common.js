@@ -234,6 +234,7 @@
     if(!n)return;
     n.innerHTML=items.map(([href,label,key])=>{
       if(key==="auction"&&!window.SRGFAuth?.canAuction())return "";
+      if(key==="importantLinks"&&!window.SRGFAuth?.canAuction())return "";
       if(key==="plan"&&!window.SRGFAuth?.canAccessPlan())return "";
       if(key==="logs"&&!window.SRGFAuth?.canViewLogs())return "";
       if(key==="captains"&&!window.SRGFAuth?.canViewCaptains())return "";
