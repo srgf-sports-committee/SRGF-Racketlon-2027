@@ -1,7 +1,7 @@
 {
   "success": true,
-  "syncedAt": "2026-12-07T16:10:05.498004Z",
-  "sourceUpdatedAt": "2026-11-30T09:33:37.420Z",
+  "syncedAt": "2026-12-08T05:04:12.044320Z",
+  "sourceUpdatedAt": "2026-12-07T18:22:53.429Z",
   "source": "Google Sheets via Apps Script",
-  "workflowRun": "47862981174"
+  "workflowRun": "47991314204"
 }
